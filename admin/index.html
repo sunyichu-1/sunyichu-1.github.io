@@ -1,0 +1,2840 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="theme-color" content="#070b18">
+  <title>数据后台 | 果栋橙的星球</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='36' r='22' fill='%23ff9a2e'/%3E%3Cpath d='M32 15c1-7 6-10 13-10-1 7-6 10-13 10Z' fill='%235ecb64'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #060a15;
+      --panel: rgba(15, 23, 48, 0.76);
+      --panel-2: rgba(12, 19, 40, 0.9);
+      --line: rgba(140, 160, 255, 0.16);
+      --line-strong: rgba(140, 160, 255, 0.3);
+      --text: #eef2ff;
+      --muted: #98a4c7;
+      --muted-2: #6f7ca3;
+      --cyan: #22d3ee;
+      --blue: #4f8cff;
+      --violet: #8b5cf6;
+      --green: #34d399;
+      --red: #fb7185;
+      --amber: #fbbf24;
+      --radius: 20px;
+      --font-sans: "Inter", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body { min-height: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .hidden { display: none !important; }
+    .bg-grid {
+      position: fixed; inset: 0; pointer-events: none; z-index: -2;
+      background-image: linear-gradient(rgba(120,145,255,.055) 1px, transparent 1px), linear-gradient(90deg, rgba(120,145,255,.055) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, #000 30%, transparent 78%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, #000 30%, transparent 78%);
+    }
+    .bg-glow {
+      position: fixed; inset: 0; pointer-events: none; z-index: -1;
+      background: radial-gradient(600px 420px at 82% 8%, rgba(79,140,255,.2), transparent 65%), radial-gradient(520px 380px at 10% 24%, rgba(139,92,246,.16), transparent 68%), radial-gradient(520px 420px at 62% 86%, rgba(34,211,238,.08), transparent 70%);
+    }
+
+    /* ===== Buttons ===== */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      border-radius: 12px; border: 1px solid transparent; padding: 11px 18px;
+      font-weight: 600; font-size: 14px; color: var(--text); background: transparent;
+      transition: transform .18s ease, border-color .18s ease, background .18s ease, opacity .18s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+    .btn-primary { background: linear-gradient(120deg, var(--cyan), var(--blue) 55%, var(--violet)); color: #06101f; border-color: transparent; box-shadow: 0 10px 28px rgba(79,140,255,.28); }
+    .btn-ghost { border-color: var(--line-strong); background: rgba(255,255,255,.03); }
+    .btn-ghost:hover { border-color: rgba(34,211,238,.55); background: rgba(34,211,238,.08); }
+    .btn-danger { border-color: rgba(251,113,133,.35); background: rgba(251,113,133,.08); color: #ffc5cf; }
+    .btn-danger:hover { background: rgba(251,113,133,.16); }
+    .btn-sm { padding: 8px 12px; font-size: 13px; border-radius: 10px; }
+    .btn-block { width: 100%; padding: 13px 18px; }
+    .ghost-icon { border: 0; background: transparent; color: var(--muted); padding: 6px 8px; border-radius: 8px; font-size: 13px; }
+    .ghost-icon:hover { color: var(--text); background: rgba(255,255,255,.06); }
+
+    /* ===== Login ===== */
+    .login-view { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 28px 18px; }
+    .login-card {
+      width: 100%; max-width: 430px; padding: 30px 28px 24px; border-radius: 24px;
+      background: linear-gradient(180deg, rgba(18,28,58,.92), rgba(9,14,30,.92));
+      border: 1px solid var(--line-strong);
+      box-shadow: 0 28px 80px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06);
+      position: relative; overflow: hidden;
+    }
+    .login-card::before {
+      content: ""; position: absolute; inset: 0 0 auto 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--cyan), var(--violet), transparent);
+      opacity: .8;
+    }
+    .back-link { display: inline-block; font-size: 13px; color: var(--muted); margin-bottom: 22px; }
+    .back-link:hover { color: var(--cyan); }
+    .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+    .brand-mark {
+      width: 48px; height: 48px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center;
+      font-family: var(--font-mono); font-weight: 800; font-size: 18px; color: #07111e; flex: none;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      box-shadow: 0 10px 26px rgba(79,140,255,.35);
+    }
+    .brand-mark.small { width: 34px; height: 34px; border-radius: 10px; font-size: 14px; box-shadow: none; }
+    .eyebrow { margin: 0 0 4px; font-family: var(--font-mono); font-size: 11px; letter-spacing: .16em; color: var(--cyan); }
+    h1 { margin: 0; font-size: 27px; line-height: 1.25; letter-spacing: -.01em; }
+    .login-desc { margin: 0 0 22px; color: var(--muted); font-size: 14px; }
+    form label { display: block; font-size: 13px; color: var(--muted); margin: 14px 0 7px; font-weight: 500; }
+    .field { position: relative; }
+    input[type="text"], input[type="password"] {
+      width: 100%; border-radius: 12px; border: 1px solid var(--line-strong);
+      background: rgba(4,8,20,.65); color: var(--text); padding: 12px 14px; outline: none;
+      transition: border-color .18s ease, box-shadow .18s ease;
+    }
+    input[type="text"]:focus, input[type="password"]:focus { border-color: rgba(34,211,238,.7); box-shadow: 0 0 0 3px rgba(34,211,238,.12); }
+    input::placeholder { color: var(--muted-2); }
+    .password-field input { padding-right: 62px; }
+    .password-field .ghost-icon { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); }
+    .login-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 14px 0 16px; }
+    .check { display: inline-flex !important; align-items: center; gap: 8px; margin: 0 !important; font-size: 13px !important; color: var(--muted) !important; cursor: pointer; }
+    .check input { width: 15px; height: 15px; accent-color: var(--blue); margin: 0; }
+    .muted-small { font-size: 12px; color: var(--muted-2); }
+    .form-error { border-radius: 10px; padding: 10px 12px; margin: 0 0 14px; font-size: 13px; color: #ffc5cf; background: rgba(251,113,133,.1); border: 1px solid rgba(251,113,133,.3); }
+    .login-foot { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); text-align: center; font-size: 12px; color: var(--muted-2); }
+    .login-foot a { color: var(--muted); }
+    .login-foot a:hover { color: var(--cyan); }
+
+    /* ===== Dashboard ===== */
+    .topbar { position: sticky; top: 0; z-index: 20; background: rgba(6,10,21,.82); backdrop-filter: blur(16px); border-bottom: 1px solid var(--line); }
+    .topbar-inner { max-width: 1180px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .topbar-brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .topbar-brand div { display: flex; flex-direction: column; line-height: 1.3; }
+    .topbar-brand strong { font-size: 15px; }
+    .topbar-brand span:not(.brand-mark) { font-size: 11px; color: var(--muted-2); }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .whoami { font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 5px 10px; background: rgba(255,255,255,.03); }
+    .dash-wrap { max-width: 1180px; margin: 0 auto; padding: 30px 20px 40px; }
+    .dash-hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; margin-bottom: 22px; flex-wrap: wrap; }
+    .dash-hero h1 { font-size: clamp(24px, 4vw, 34px); }
+    .sub { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+    .range-switch { display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; border: 1px solid var(--line); background: rgba(10,16,34,.75); }
+    .range-switch button { border: 0; background: transparent; color: var(--muted); padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 600; transition: all .18s ease; }
+    .range-switch button:hover { color: var(--text); }
+    .range-switch button.active { color: #06101f; background: linear-gradient(120deg, var(--cyan), var(--blue)); box-shadow: 0 6px 16px rgba(79,140,255,.25); }
+    .alert { border-radius: 12px; padding: 11px 14px; margin-bottom: 16px; font-size: 13px; color: #ffd7a8; border: 1px solid rgba(251,191,36,.35); background: rgba(251,191,36,.08); }
+    .alert.success { color: #c9f7e5; border-color: rgba(52,211,153,.35); background: rgba(52,211,153,.08); }
+    .stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .stat-card { position: relative; overflow: hidden; padding: 18px 18px 16px; border-radius: 18px; border: 1px solid var(--line); background: linear-gradient(160deg, rgba(17,27,55,.86), rgba(9,14,30,.86)); min-height: 112px; }
+    .stat-card::after { content: ""; position: absolute; right: -30px; top: -36px; width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle, var(--accent, rgba(34,211,238,.22)), transparent 68%); opacity: .8; }
+    .stat-label { margin: 0; font-size: 12px; color: var(--muted); letter-spacing: .04em; }
+    .stat-value { margin: 5px 0 3px; font-family: var(--font-mono); font-weight: 700; font-size: clamp(24px, 3vw, 32px); line-height: 1.2; color: #fff; }
+    .stat-sub { margin: 0; font-size: 12px; color: var(--muted-2); }
+    .stat-card.loading .stat-value { color: transparent; border-radius: 8px; background: linear-gradient(90deg, rgba(255,255,255,.06), rgba(255,255,255,.13), rgba(255,255,255,.06)); background-size: 200% 100%; animation: shine 1.2s linear infinite; width: 60%; }
+    @keyframes shine { to { background-position: -200% 0; } }
+    .panel { border-radius: 20px; border: 1px solid var(--line); background: linear-gradient(180deg, rgba(15,23,48,.76), rgba(9,14,30,.78)); padding: 20px; margin-bottom: 16px; box-shadow: 0 16px 44px rgba(0,0,0,.18); }
+    .panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .panel-head h2 { margin: 0; font-size: 16px; letter-spacing: .01em; }
+    .panel-sub { margin: 4px 0 0; font-size: 12px; color: var(--muted-2); }
+    .panel-tag { font-family: var(--font-mono); font-size: 10px; color: var(--muted-2); border: 1px solid var(--line); border-radius: 999px; padding: 4px 8px; white-space: nowrap; }
+    .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); align-items: center; }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+    .dot.pv { background: var(--cyan); }
+    .dot.uv { background: #a78bfa; }
+    .chart-wrap { position: relative; width: 100%; min-height: 300px; }
+    #trendChart { display: block; width: 100%; height: 300px; }
+    .empty { padding: 34px 16px; text-align: center; color: var(--muted-2); font-size: 13px; border: 1px dashed var(--line); border-radius: 14px; background: rgba(255,255,255,.015); }
+    .chart-wrap .empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+    .panels-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .panels-2 .panel { margin-bottom: 0; }
+    .rank-list { display: flex; flex-direction: column; gap: 13px; }
+    .rank-item { min-width: 0; }
+    .rank-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 5px; }
+    .rank-name { font-size: 13px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+    .rank-name.mono { font-family: var(--font-mono); font-size: 12px; }
+    .rank-value { font-family: var(--font-mono); font-size: 12px; color: var(--cyan); flex: none; }
+    .rank-meta { font-size: 11px; color: var(--muted-2); margin-left: 6px; }
+    .rank-bar { height: 5px; border-radius: 99px; background: rgba(255,255,255,.06); overflow: hidden; }
+    .rank-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--cyan), var(--blue), var(--violet)); min-width: 2px; }
+    .list-empty { padding: 18px 6px; text-align: center; color: var(--muted-2); font-size: 13px; }
+    .table-wrap { overflow-x: auto; }
+    .recent-table { width: 100%; border-collapse: collapse; min-width: 600px; }
+    .recent-table th { text-align: left; font-size: 11px; font-weight: 500; color: var(--muted-2); padding: 0 10px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    .recent-table td { padding: 11px 10px; border-bottom: 1px solid rgba(140,160,255,.08); font-size: 13px; color: var(--muted); vertical-align: middle; }
+    .recent-table tr:last-child td { border-bottom: 0; }
+    .recent-table td:first-child { white-space: nowrap; font-family: var(--font-mono); font-size: 12px; color: var(--muted-2); }
+    .recent-table a.path-link { color: var(--cyan); font-family: var(--font-mono); font-size: 12px; word-break: break-all; }
+    .recent-table a.path-link:hover { text-decoration: underline; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; border: 1px solid var(--line); background: rgba(255,255,255,.03); color: var(--muted); white-space: nowrap; }
+    .dash-footer { text-align: center; color: var(--muted-2); font-size: 12px; padding: 8px 8px 0; }
+
+    /* ===== Content editor ===== */
+    .editor-view { max-width: 1180px; margin: 0 auto; padding: 30px 20px 40px; }
+    .editor-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .editor-group { border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(180deg, rgba(15,23,48,.76), rgba(9,14,30,.78)); margin-bottom: 14px; overflow: hidden; }
+    .editor-group summary { cursor: pointer; padding: 16px 18px; font-weight: 600; font-size: 15px; list-style: none; display: flex; align-items: center; justify-content: space-between; }
+    .editor-group summary::-webkit-details-marker { display: none; }
+    .editor-group summary::after { content: "＋"; color: var(--muted); font-family: var(--font-mono); font-size: 16px; }
+    .editor-group[open] summary::after { content: "－"; }
+    .editor-fields { padding: 16px 18px 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; border-top: 1px solid var(--line); }
+    .editor-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .editor-field.full { grid-column: 1 / -1; }
+    .editor-field label { margin: 0; font-size: 12px; color: var(--muted); }
+    .editor-field textarea { width: 100%; border-radius: 10px; border: 1px solid var(--line-strong); background: rgba(4,8,20,.65); color: var(--text); padding: 10px 12px; outline: none; resize: vertical; min-height: 42px; line-height: 1.55; font-family: var(--font-sans); }
+    .editor-field textarea:focus { border-color: rgba(34,211,238,.7); box-shadow: 0 0 0 3px rgba(34,211,238,.12); }
+    .editor-field textarea.changed { border-color: rgba(52,211,153,.55); }
+    .editor-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 2px 0; color: var(--muted); font-size: 13px; }
+    @media (max-width: 760px) {
+      .editor-fields { grid-template-columns: 1fr; }
+      .editor-field.full { grid-column: auto; }
+      .editor-view { padding: 22px 14px 32px; }
+    }
+
+    /* ===== Guestbook moderation ===== */
+    .gb-admin-list { display: flex; flex-direction: column; gap: 10px; }
+    .gb-admin-item { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; background: rgba(255,255,255,.02); display: flex; gap: 14px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+    .gb-admin-item.is-hidden { opacity: .78; border-style: dashed; background: rgba(251,113,133,.035); }
+    .gb-admin-item.is-pinned { border-color: rgba(251,191,36,.36); background: rgba(251,191,36,.045); }
+    .gb-admin-main { min-width: 0; flex: 1 1 320px; }
+    .gb-admin-meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 5px; }
+    .gb-admin-meta strong { color: #fff; font-size: 14px; }
+    .gb-admin-meta time { font-family: var(--font-mono); font-size: 11px; color: var(--muted-2); }
+    .gb-admin-message { margin: 0; color: #cdd8ed; font-size: 13.5px; white-space: pre-wrap; word-break: break-word; line-height: 1.7; }
+    .gb-admin-actions { display: flex; gap: 8px; flex: none; align-items: center; flex-wrap: wrap; }
+    .badge.hidden-tag { color: #ffd0d8; border-color: rgba(251,113,133,.35); background: rgba(251,113,133,.1); }
+    .badge.public-tag { color: #bff7e0; border-color: rgba(52,211,153,.35); background: rgba(52,211,153,.08); }
+    .gb-admin-filters { display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; border: 1px solid var(--line); background: rgba(10,16,34,.75); flex-wrap: wrap; }
+    .gb-admin-filters button { border: 0; background: transparent; color: var(--muted); padding: 6px 12px; border-radius: 9px; font-size: 12px; font-weight: 600; }
+    .gb-admin-filters button:hover { color: var(--text); }
+    .gb-admin-filters button.active { color: #06101f; background: linear-gradient(120deg, var(--cyan), var(--blue)); }
+    .nav-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 17px; height: 17px; padding: 0 5px; margin-left: 6px; border-radius: 999px; background: linear-gradient(135deg, #fb7185, #f59e0b); color: #2a0d00; font-size: 10px; font-weight: 800; line-height: 1; vertical-align: 1px; }
+    .nav-badge.hidden { display: none; }
+    .gb-admin-reply { margin: 8px 0 0; padding: 8px 10px; border-radius: 10px; border-left: 2px solid rgba(52, 211, 153, .55); background: rgba(52, 211, 153, .07); color: #cceee0; font-size: 12px; line-height: 1.7; white-space: pre-wrap; word-break: break-word; }
+    .gb-admin-stats { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .badge.new-tag { background: rgba(251, 113, 133, .14); color: #ffc2ca; border-color: rgba(251, 113, 133, .35); }
+    .badge.pin-tag { background: rgba(251, 191, 36, .13); color: #fde0a0; border-color: rgba(251, 191, 36, .32); }
+    .badge.like-tag { background: rgba(255, 140, 100, .12); color: #ffc5a8; border-color: rgba(255, 160, 120, .3); }
+    .btn-warn { border-color: rgba(251,191,36,.4); background: rgba(251,191,36,.1); color: #ffe3a3; }
+    .btn-warn:hover { background: rgba(251,191,36,.18); }
+    .gb-admin-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .gb-admin-count { font-size: 12px; color: var(--muted); }
+
+    /* ===== Moments admin ===== */
+    .moment-composer textarea { width: 100%; min-height: 118px; resize: vertical; border-radius: 14px; border: 1px solid var(--line-strong); background: rgba(4,8,20,.65); color: var(--text); padding: 13px 14px; font: inherit; line-height: 1.75; outline: none; transition: border-color .18s ease, box-shadow .18s ease; }
+    .moment-composer textarea:focus { border-color: rgba(34,211,238,.7); box-shadow: 0 0 0 3px rgba(34,211,238,.12); }
+    .moment-counter-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 8px; font-size: 12px; color: var(--muted-2); flex-wrap: wrap; }
+    .moment-counter-row span:last-child { font-family: var(--font-mono); }
+    .moment-pick-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    .moment-pick-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 9px 14px; border-radius: 11px; border: 1px dashed var(--line-strong); background: rgba(255,255,255,.025); color: #dfe7ff; font-size: 13px; font-weight: 600; cursor: pointer; transition: border-color .18s ease, background .18s ease, opacity .18s ease; }
+    .moment-pick-btn:hover { border-color: rgba(34,211,238,.55); background: rgba(34,211,238,.07); }
+    .moment-pick-btn:disabled { opacity: .42; cursor: not-allowed; }
+    .moment-pick-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .moment-pick-btn small { font-weight: 400; color: var(--muted-2); font-size: 11.5px; }
+    .moment-file-input { display: none; }
+    .moment-previews { display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 10px; margin-top: 14px; }
+    .moment-previews:empty { display: none; }
+    .moment-preview { position: relative; aspect-ratio: 1 / 1; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #050914; }
+    .moment-preview img, .moment-preview video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .moment-preview .moment-remove { position: absolute; top: 5px; right: 5px; width: 24px; height: 24px; border-radius: 50%; border: 0; background: rgba(3,7,16,.8); color: #fff; font-size: 14px; line-height: 1; display: grid; place-items: center; cursor: pointer; }
+    .moment-preview .moment-remove:hover { background: rgba(251,113,133,.85); }
+    .moment-preview .moment-tag { position: absolute; left: 5px; bottom: 5px; padding: 2px 6px; border-radius: 6px; background: rgba(3,7,16,.76); color: #dff6ff; font-size: 10px; font-family: var(--font-mono); }
+    .moment-preview .moment-video-badge { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+    .moment-preview .moment-video-badge span { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: rgba(3,7,16,.62); border: 1px solid rgba(255,255,255,.35); color: #fff; font-size: 13px; padding-left: 2px; }
+    .moment-preview.is-video { grid-column: span 2; aspect-ratio: 16 / 10; }
+    .moment-progress { margin-top: 14px; display: flex; align-items: center; gap: 10px; }
+    .moment-progress-track { flex: 1; height: 7px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; }
+    .moment-progress-fill { height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, var(--cyan), var(--blue), var(--violet)); transition: width .15s ease; }
+    .moment-progress-text { font-family: var(--font-mono); font-size: 11px; color: var(--muted); min-width: 42px; text-align: right; }
+    .moment-composer-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+    .moment-status { margin: 0; font-size: 12.5px; color: var(--muted); min-height: 18px; flex: 1 1 260px; }
+    .moment-status.ok { color: #bff7e0; }
+    .moment-status.error { color: #ffc5cf; }
+    .moments-admin-list { display: flex; flex-direction: column; gap: 14px; }
+    .moment-admin-item { border: 1px solid var(--line); border-radius: 16px; padding: 15px 16px; background: rgba(255,255,255,.022); display: flex; gap: 14px; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; }
+    .moment-admin-item.is-hidden { opacity: .74; border-style: dashed; background: rgba(251,113,133,.035); }
+    .moment-admin-main { flex: 1 1 340px; min-width: 0; }
+    .moment-admin-meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+    .moment-admin-meta time { font-family: var(--font-mono); font-size: 11px; color: var(--muted-2); }
+    .moment-admin-text { margin: 0; color: #d6e0f5; font-size: 13.5px; line-height: 1.75; white-space: pre-wrap; word-break: break-word; }
+    .moment-admin-text.is-empty { color: var(--muted-2); font-style: italic; }
+    .moment-admin-media { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .moment-admin-media img, .moment-admin-media video { width: 92px; height: 92px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); background: #040812; display: block; }
+    .moment-admin-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    @media (max-width: 640px) {
+      .moment-admin-media img, .moment-admin-media video { width: 78px; height: 78px; }
+      .moment-preview.is-video { grid-column: span 2; }
+    }
+
+    /* ===== Background music playlist admin ===== */
+    .music-track-list { display: flex; flex-direction: column; gap: 12px; }
+    .music-track-card { padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; background: rgba(255,255,255,.022); }
+    .music-track-card.is-disabled { opacity: .78; border-style: dashed; }
+    .music-track-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .music-current-art { width: 48px; height: 48px; flex: none; border-radius: 14px; display: grid; place-items: center; color: #2b1400; background: linear-gradient(145deg, #ffd081, #ff9d3a 58%, #ff7c52); box-shadow: 0 10px 24px rgba(255,146,43,.2); }
+    .music-current-art svg { width: 24px; height: 24px; fill: currentColor; }
+    .music-current-info { flex: 1 1 260px; min-width: 0; }
+    .music-current-info strong { display: block; font-size: 15px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .music-current-info > span { display: block; margin-top: 4px; font-size: 12px; color: var(--muted-2); word-break: break-all; }
+    .music-current-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .music-preview { width: 100%; margin-top: 10px; height: 38px; border-radius: 10px; }
+    .music-upload-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+    .music-file-hint { margin: 10px 0 0; min-height: 18px; font-size: 12px; color: var(--muted); }
+    .music-selected-list { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; max-height: 160px; overflow: auto; }
+    .music-selected-list[hidden] { display: none; }
+    .music-selected-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 9px; border: 1px solid var(--line); background: rgba(255,255,255,.03); font-size: 12px; color: var(--muted); }
+    .music-selected-item span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .music-selected-item span:last-child { flex: none; color: var(--muted-2); }
+    .music-note { margin: 10px 0 0; font-size: 11.5px; color: var(--muted-2); line-height: 1.7; }
+    .badge.disabled-tag { color: #ffd0d8; border-color: rgba(251,113,133,.35); background: rgba(251,113,133,.1); }
+    .badge.music-ok-tag { color: #bff7e0; border-color: rgba(52,211,153,.35); background: rgba(52,211,153,.08); }
+
+    /* ===== Modal & toast ===== */
+    .modal { position: fixed; inset: 0; z-index: 60; background: rgba(2,5,14,.72); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 18px; }
+    .modal-card { width: 100%; max-width: 400px; border-radius: 20px; padding: 22px; background: linear-gradient(180deg, rgba(20,31,62,.98), rgba(10,16,34,.98)); border: 1px solid var(--line-strong); box-shadow: 0 28px 80px rgba(0,0,0,.55); }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+    .modal-head h2 { margin: 0; font-size: 18px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+    .toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 80; max-width: min(92vw, 460px); border-radius: 12px; padding: 11px 16px; font-size: 13px; color: #dffaf3; background: rgba(8,34,36,.96); border: 1px solid rgba(52,211,153,.45); box-shadow: 0 14px 40px rgba(0,0,0,.45); }
+    @media (max-width: 900px) {
+      .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .panels-2 { grid-template-columns: 1fr; }
+      .whoami { display: none; }
+    }
+    @media (max-width: 640px) {
+      .topbar-inner { padding: 10px 14px; align-items: flex-start; flex-direction: column; }
+      .topbar-actions { width: 100%; justify-content: flex-start; }
+      .dash-wrap { padding: 22px 14px 32px; }
+      .stat-grid { gap: 10px; }
+      .stat-card { padding: 15px 14px; border-radius: 16px; }
+      .panel { padding: 16px 14px; border-radius: 17px; }
+      .dash-hero { align-items: flex-start; flex-direction: column; }
+      .login-card { padding: 25px 20px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <!-- ===== Login ===== -->
+  <section id="loginView" class="login-view">
+    <div class="login-card">
+      <a class="back-link" href="/">← 返回作品集首页</a>
+      <div class="brand">
+        <span class="brand-mark">橙</span>
+        <div>
+          <p class="eyebrow">PRIVATE DASHBOARD</p>
+          <h1>数据后台</h1>
+        </div>
+      </div>
+      <p class="login-desc">查看网站访问量、访客趋势、访问来源、访客地区和设备分布。</p>
+      <form id="loginForm" novalidate autocomplete="on">
+        <label for="account">账号</label>
+        <div class="field">
+          <input id="account" name="username" type="text" autocomplete="username" placeholder="请输入账号" required>
+        </div>
+        <label for="password">密码</label>
+        <div class="field password-field">
+          <input id="password" name="password" type="password" autocomplete="current-password" placeholder="请输入密码" required>
+          <button type="button" id="togglePwd" class="ghost-icon" aria-label="显示密码">显示</button>
+        </div>
+        <div class="login-row">
+          <label class="check"><input type="checkbox" id="remember" checked><span>记住登录状态</span></label>
+          <span class="muted-small">仅站长本人可登录</span>
+        </div>
+        <div id="loginError" class="form-error hidden" role="alert"></div>
+        <button id="loginBtn" class="btn btn-primary btn-block" type="submit">登录后台</button>
+      </form>
+      <div class="login-foot">访客没有权限查看这里的数据 · <a href="/">返回首页</a></div>
+    </div>
+  </section>
+
+  <!-- ===== Dashboard ===== -->
+  <section id="dashboardView" class="dashboard hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="topbar-brand" href="/admin/">
+          <span class="brand-mark small">橙</span>
+          <div><strong>数据后台</strong><span>果栋橙的星球 · 学习成果与技术作品集</span></div>
+        </a>
+        <div class="topbar-actions">
+          <span class="whoami" id="whoami">admin</span>
+          <a class="btn btn-ghost btn-sm" href="/">返回首页</a>
+          <button id="contentBtn" class="btn btn-ghost btn-sm" type="button">内容管理</button>
+          <button id="momentsBtn" class="btn btn-ghost btn-sm" type="button"><span id="momentsBtnLabel">朋友圈</span></button>
+          <button id="musicBtn" class="btn btn-ghost btn-sm" type="button"><span id="musicBtnLabel">音乐</span></button>
+          <button id="guestbookBtn" class="btn btn-ghost btn-sm" type="button"><span id="guestbookBtnLabel">留言审核</span><span id="guestbookPending" class="nav-badge hidden">0</span></button>
+          <button id="refreshBtn" class="btn btn-ghost btn-sm" type="button">刷新数据</button>
+          <button id="pwdBtn" class="btn btn-ghost btn-sm" type="button">修改密码</button>
+          <button id="logoutBtn" class="btn btn-danger btn-sm" type="button">退出登录</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="dash-wrap" id="dashMain">
+      <div class="dash-hero">
+        <div>
+          <p class="eyebrow">OVERVIEW</p>
+          <h1>欢迎回来，果栋橙</h1>
+          <p class="sub" id="heroSub">正在加载站点访问数据...</p>
+        </div>
+        <div class="range-switch" id="rangeSwitch" role="group" aria-label="统计周期">
+          <button type="button" data-days="7">7 天</button>
+          <button type="button" data-days="30" class="active">30 天</button>
+          <button type="button" data-days="90">90 天</button>
+        </div>
+      </div>
+
+      <div id="alertBox" class="alert hidden" role="alert"></div>
+
+      <div id="statCards" class="stat-grid">
+        <div class="stat-card loading"><p class="stat-label">今日浏览量</p><p class="stat-value">0</p><p class="stat-sub">加载中...</p></div>
+        <div class="stat-card loading"><p class="stat-label">近 30 天浏览量</p><p class="stat-value">0</p><p class="stat-sub">加载中...</p></div>
+        <div class="stat-card loading"><p class="stat-label">累计浏览量</p><p class="stat-value">0</p><p class="stat-sub">加载中...</p></div>
+        <div class="stat-card loading"><p class="stat-label">当前在线</p><p class="stat-value">0</p><p class="stat-sub">加载中...</p></div>
+      </div>
+
+      <section class="panel chart-panel">
+        <div class="panel-head">
+          <div><h2>访问趋势</h2><p class="panel-sub" id="chartSub">按天统计的浏览量与访客数</p></div>
+          <div class="legend"><span><i class="dot pv"></i>浏览量 PV</span><span><i class="dot uv"></i>访客数 UV</span></div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="trendChart" aria-label="访问趋势图"></canvas>
+          <div id="chartEmpty" class="empty hidden">还没有访问数据，等第一位访客到来后这里就会显示趋势图。</div>
+        </div>
+      </section>
+
+      <div class="panels-2">
+        <section class="panel">
+          <div class="panel-head"><h2>热门页面</h2><span class="panel-tag">按浏览量</span></div>
+          <div id="pagesList" class="rank-list"><div class="list-empty">加载中...</div></div>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><h2>访问来源</h2><span class="panel-tag">Referrer</span></div>
+          <div id="referrersList" class="rank-list"><div class="list-empty">加载中...</div></div>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><div><h2>访客地区</h2><p class="panel-sub">通过 IP 大致定位，不记录 IP 地址</p></div><span class="panel-tag">Region</span></div>
+          <div id="locationsList" class="rank-list"><div class="list-empty">加载中...</div></div>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><h2>访问设备</h2><span class="panel-tag">Device</span></div>
+          <div id="devicesList" class="rank-list"><div class="list-empty">加载中...</div></div>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><h2>浏览器分布</h2><span class="panel-tag">Browser</span></div>
+          <div id="browsersList" class="rank-list"><div class="list-empty">加载中...</div></div>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><h2>新老访客</h2><span class="panel-tag">Visitors</span></div>
+          <div id="visitorTypeList" class="rank-list"><div class="list-empty">加载中...</div></div>
+        </section>
+      </div>
+
+      <section class="panel" style="margin-top:16px;">
+        <div class="panel-head">
+          <div><h2>最近访问</h2><p class="panel-sub">最近 15 条访问记录（北京时间）</p></div>
+        </div>
+        <div class="table-wrap">
+          <table class="recent-table">
+            <thead><tr><th>时间</th><th>访问页面</th><th>地区</th><th>设备 / 浏览器</th><th>来源</th></tr></thead>
+            <tbody id="recentBody"><tr><td colspan="5" style="text-align:center;color:var(--muted-2);">加载中...</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer class="dash-footer">数据仅管理员可见 · 访客只能写入匿名访问记录，无法读取任何后台统计 · Supabase</footer>
+    </main>
+
+    <section id="contentEditor" class="editor-view hidden">
+      <div class="dash-hero">
+        <div>
+          <p class="eyebrow">CONTENT MANAGER</p>
+          <h1>编辑前台文字</h1>
+          <p class="sub" id="editorSub">修改下面任意文字，保存后刷新前台页面即可生效。</p>
+        </div>
+        <div class="editor-actions">
+          <button id="editorBackBtn" class="btn btn-ghost btn-sm" type="button">返回数据看板</button>
+          <button id="editorResetBtn" class="btn btn-ghost btn-sm" type="button">恢复默认</button>
+          <button id="editorSaveBtn" class="btn btn-primary btn-sm" type="button">保存并发布</button>
+        </div>
+      </div>
+      <div id="editorAlert" class="alert hidden" role="alert"></div>
+      <div id="editorLoading" class="panel"><div class="list-empty">正在加载前台文字...</div></div>
+      <form id="contentForm" class="hidden">
+        <div id="contentGroups"></div>
+      </form>
+      <div id="editorFooter" class="editor-footer hidden">
+        <span>只有登录的管理员能保存 · 修改过的字段会显示绿色边框 · 清空内容可隐藏对应文字</span>
+        <div class="editor-actions"><button id="editorSaveBtn2" class="btn btn-primary" type="button">保存并发布</button></div>
+      </div>
+    </section>
+
+    <section id="guestbookAdmin" class="editor-view hidden">
+      <div class="dash-hero">
+        <div>
+          <p class="eyebrow">GUESTBOOK MODERATION</p>
+          <h1>留言审核</h1>
+          <p class="sub" id="gbAdminSub">管理访客留言：可以回复、置顶、隐藏或彻底删除；新留言会先在顶部导航显示待处理数量。</p>
+        </div>
+        <div class="editor-actions">
+          <button id="gbAdminBackBtn" class="btn btn-ghost btn-sm" type="button">返回数据看板</button>
+          <button id="gbAdminRefreshBtn" class="btn btn-ghost btn-sm" type="button">刷新留言</button>
+        </div>
+      </div>
+      <div id="gbAdminAlert" class="alert hidden" role="alert"></div>
+      <div class="panel">
+        <div class="gb-admin-toolbar">
+          <div class="gb-admin-filters" id="gbAdminFilters" role="group" aria-label="筛选留言">
+            <button type="button" data-filter="all" class="active">全部</button>
+            <button type="button" data-filter="public">已公开</button>
+            <button type="button" data-filter="hidden">已隐藏</button>
+          </div>
+          <span class="gb-admin-count" id="gbAdminCount">正在加载留言…</span>
+        </div>
+        <div id="gbAdminList" class="gb-admin-list"><div class="list-empty">正在加载留言…</div></div>
+      </div>
+      <div class="dash-footer">只有登录的管理员能看到这里 · 隐藏的留言不会出现在首页留言墙和留言板 · 匿名访客只能查看和提交留言</div>
+    </section>
+
+    <section id="momentsAdmin" class="editor-view hidden">
+      <div class="dash-hero">
+        <div>
+          <p class="eyebrow">MOMENTS · 朋友圈</p>
+          <h1>朋友圈</h1>
+          <p class="sub" id="momentsAdminSub">在这里发布图片、文字或视频，上传完成后会自动保存；访客打开前台「关于我 → 朋友圈」就能从新到旧一路往下翻。</p>
+        </div>
+        <div class="editor-actions">
+          <button id="momentsAdminBackBtn" class="btn btn-ghost btn-sm" type="button">返回数据看板</button>
+          <button id="momentsAdminRefreshBtn" class="btn btn-ghost btn-sm" type="button">刷新动态</button>
+        </div>
+      </div>
+      <div id="momentsAdminAlert" class="alert hidden" role="alert"></div>
+      <div class="panel moment-composer">
+        <div class="panel-head">
+          <div><h2>发一条新朋友圈</h2><p class="panel-sub">可以只发文字，也可以配图片或视频；图片最多 9 张，视频 1 个且不超过 50MB。</p></div>
+          <span class="panel-tag" id="momentComposerTag">发布即公开</span>
+        </div>
+        <textarea id="momentText" maxlength="2000" placeholder="这一刻的想法…（最多 2000 字）" aria-label="朋友圈文字"></textarea>
+        <div class="moment-counter-row"><span>支持换行；发布后会立刻出现在前台，暂时不支持修改，可以在下方删除后重新发布。</span><span id="momentTextCount">0/2000</span></div>
+        <div class="moment-pick-row">
+          <button class="moment-pick-btn" id="momentPickImageBtn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6.5" width="17" height="13" rx="3.2"/><circle cx="9" cy="11.4" r="2.1"/><path d="m5.6 17 4.3-4 3 2.6 2.5-2.1 3 3.5"/></svg>
+            添加图片 <small id="momentImageHint">0/9</small>
+          </button>
+          <input class="moment-file-input" id="momentImageInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
+          <button class="moment-pick-btn" id="momentPickVideoBtn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6" width="12" height="12" rx="3"/><path d="m15.5 10.2 5-2.7v9l-5-2.7z"/></svg>
+            添加视频 <small id="momentVideoHint">最多 1 个</small>
+          </button>
+          <input class="moment-file-input" id="momentVideoInput" type="file" accept="video/mp4,video/webm,video/quicktime">
+        </div>
+        <div class="moment-previews" id="momentPreviews"></div>
+        <div class="moment-progress hidden" id="momentProgress">
+          <div class="moment-progress-track"><div class="moment-progress-fill" id="momentProgressFill"></div></div>
+          <span class="moment-progress-text" id="momentProgressText">0%</span>
+        </div>
+        <div class="moment-composer-foot">
+          <p class="moment-status" id="momentStatus" role="status" aria-live="polite">图片会自动压缩到适合网页的大小；视频建议使用 MP4 格式，上传前请确认大小不超过 50MB。</p>
+          <button id="momentPublishBtn" class="btn btn-primary" type="button">发布朋友圈</button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="gb-admin-toolbar">
+          <div><h2 style="margin:0;font-size:16px;">已发布的朋友圈</h2><p class="panel-sub">最新发布的排在最前面；隐藏后前台不再展示，但仍保留在后台。</p></div>
+          <span class="gb-admin-count" id="momentsAdminCount">正在加载…</span>
+        </div>
+        <div id="momentsAdminList" class="moments-admin-list"><div class="list-empty">正在加载朋友圈…</div></div>
+      </div>
+      <div class="dash-footer">只有登录的管理员能发布、隐藏和删除 · 访客只能在前台只读浏览 · 图片和视频存储在 Supabase Storage 的 moments 存储桶</div>
+    </section>
+
+    <section id="musicAdmin" class="editor-view hidden">
+      <div class="dash-hero">
+        <div>
+          <p class="eyebrow">BGM · 随机歌单</p>
+          <h1>背景音乐歌单</h1>
+          <p class="sub">上传多首歌组成随机歌单。访客每次打开网站都会随机选一首播放，一首播完后自动随机切到下一首；前台不提供切歌按钮。浏览器若拦截自动播放，访客点一下播放键或页面任意位置就会开始，之后自动连播。</p>
+        </div>
+        <div class="editor-actions">
+          <button id="musicAdminBackBtn" class="btn btn-ghost btn-sm" type="button">返回数据看板</button>
+          <button id="musicAdminRefreshBtn" class="btn btn-ghost btn-sm" type="button">刷新歌单</button>
+        </div>
+      </div>
+      <div id="musicAdminAlert" class="alert hidden" role="alert"></div>
+      <div class="panel">
+        <div class="panel-head">
+          <div><h2>歌单曲目</h2><p class="panel-sub">启用的歌曲会进入随机播放池；可以单独试听、停用或删除某一首，不影响其他歌曲。</p></div>
+          <span class="panel-tag" id="musicStatusTag">加载中</span>
+        </div>
+        <div id="musicCurrentBox"><div class="list-empty">正在加载歌单…</div></div>
+      </div>
+      <div class="panel music-upload-form">
+        <div class="panel-head">
+          <div><h2>上传歌曲到歌单</h2><p class="panel-sub">支持一次选择多首 MP3、M4A、AAC、OGG、WAV、FLAC，单首不超过 30MB；歌曲名称默认取文件名，建议上传 MP3 兼容性最好。</p></div>
+          <span class="panel-tag">可多选</span>
+        </div>
+        <div class="music-upload-row">
+          <button class="moment-pick-btn" id="musicPickBtn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18.5a2.5 2.5 0 1 1-2-2.45V6.2l10-2.2v10.3a2.5 2.5 0 1 1-2-2.45V7.2L9 8.5z"/></svg>
+            选择音乐文件 <small id="musicFileHint">未选择</small>
+          </button>
+          <input class="moment-file-input" id="musicFileInput" type="file" multiple accept="audio/mpeg,audio/mp4,audio/x-m4a,audio/m4a,audio/aac,audio/ogg,audio/wav,audio/x-wav,audio/webm,audio/flac,.mp3,.m4a,.aac,.ogg,.wav,.flac">
+          <button id="musicUploadBtn" class="btn btn-primary" type="button" disabled>上传并加入歌单</button>
+        </div>
+        <div class="music-selected-list" id="musicSelectedList" hidden></div>
+        <div class="moment-progress hidden" id="musicProgress">
+          <div class="moment-progress-track"><div class="moment-progress-fill" id="musicProgressFill"></div></div>
+          <span class="moment-progress-text" id="musicProgressText">0%</span>
+        </div>
+        <p class="moment-status" id="musicStatus" role="status" aria-live="polite">一次可以选择多首歌曲，上传完成后它们都会加入歌单。</p>
+        <p class="music-note">前台每次打开网页都会随机播放歌单里的一首启用歌曲，播完自动随机切下一首，没有手动切歌选项。浏览器拦截自动播放时，日期下面会提示「点一下开始播放」，访客点播放键或页面任意位置即可开始。</p>
+      </div>
+      <div class="dash-footer">只有登录的管理员能上传、停用或删除歌曲 · 文件存放在 Supabase Storage 的 music 存储桶 · 修改后刷新前台即可生效</div>
+    </section>
+  </section>
+
+  <!-- ===== Password modal ===== -->
+  <div id="pwdModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="pwdTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="pwdTitle">修改登录密码</h2>
+        <button id="pwdClose" class="ghost-icon" type="button" aria-label="关闭">✕</button>
+      </div>
+      <form id="pwdForm" novalidate>
+        <label for="newPwd">新密码</label>
+        <input id="newPwd" type="password" autocomplete="new-password" placeholder="至少 8 位，包含字母和数字">
+        <label for="confirmPwd">确认新密码</label>
+        <input id="confirmPwd" type="password" autocomplete="new-password" placeholder="再输入一次新密码">
+        <div id="pwdError" class="form-error hidden" role="alert"></div>
+        <div class="modal-actions">
+          <button type="button" id="pwdCancel" class="btn btn-ghost">取消</button>
+          <button type="submit" id="pwdSave" class="btn btn-primary">保存新密码</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var CONFIG = {
+        url: "https://poaqoludadwpmolruqpd.supabase.co",
+        key: "sb_publishable_UUjlDiUXKBbeQhkD2nqdWw_Kx8gVXTa",
+        adminEmail: atob("YWRtaW5Ac3VuamlhZG9uZzA0MjMuY24="),
+        alias: "admin"
+      };
+      var STORE_KEY = "gdc_admin_session_v1";
+      var state = {
+        session: null, days: 30, data: null, loading: false, toastTimer: null, resizeTimer: null,
+        editorOpen: false, editorDefaults: {}, contentOverrides: {},
+        guestbookOpen: false, guestbookRows: [], guestbookFilter: "all", guestbookLoading: false,
+        momentsOpen: false, momentsRows: [], momentsLoading: false, momentPublishing: false,
+        momentImages: [], momentVideo: null,
+        musicOpen: false, musicRows: [], musicLoading: false, musicUploading: false, musicFiles: []
+      };
+
+      var CONTENT_GROUPS = [
+        { title: "全局 · 品牌与页面标题", fields: [
+          { key: "brand_name", label: "顶部品牌姓名" },
+          { key: "brand_en", label: "顶部品牌英文" },
+          { key: "page_title", label: "浏览器标签页标题", long: true }
+        ]},
+        { title: "首页首屏", fields: [
+          { key: "hero_eyebrow", label: "顶部小标签", long: true },
+          { key: "hero_title_1", label: "主标题第一行" },
+          { key: "hero_title_2", label: "主标题第二行（渐变色）" },
+          { key: "hero_lead", label: "自我介绍段落", long: true },
+          { key: "hero_btn_primary", label: "主按钮文字" },
+          { key: "hero_btn_secondary", label: "次按钮文字" },
+          { key: "hero_float_title", label: "右侧浮动卡片标题" },
+          { key: "hero_float_sub", label: "右侧浮动卡片副标题" }
+        ]},
+        { title: "学习成果", fields: [
+          { key: "learning_kicker", label: "英文小标题" },
+          { key: "learning_title", label: "区块标题" },
+          { key: "learning_desc", label: "区块说明", long: true },
+          { key: "skill1_title", label: "卡片 1 标题" },
+          { key: "skill1_desc", label: "卡片 1 描述", long: true },
+          { key: "skill2_title", label: "卡片 2 标题" },
+          { key: "skill2_desc", label: "卡片 2 描述", long: true },
+          { key: "skill3_title", label: "卡片 3 标题" },
+          { key: "skill3_desc", label: "卡片 3 描述", long: true },
+          { key: "skill4_title", label: "卡片 4 标题" },
+          { key: "skill4_desc", label: "卡片 4 描述", long: true }
+        ]},
+        { title: "项目经历", fields: [
+          { key: "projects_kicker", label: "英文小标题" },
+          { key: "projects_title", label: "区块标题" },
+          { key: "projects_desc", label: "区块说明", long: true },
+          { key: "project1_type", label: "项目 1 类型标签" },
+          { key: "project1_title", label: "项目 1 标题" },
+          { key: "project1_desc", label: "项目 1 描述", long: true },
+          { key: "project1_points", label: "项目 1 要点（每行一条）", type: "list", long: true },
+          { key: "project1_btn", label: "项目 1 按钮文字" },
+          { key: "project2_type", label: "项目 2 类型标签" },
+          { key: "project2_title", label: "项目 2 标题" },
+          { key: "project2_desc", label: "项目 2 描述", long: true },
+          { key: "project3_type", label: "项目 3 类型标签" },
+          { key: "project3_title", label: "项目 3 标题" },
+          { key: "project3_desc", label: "项目 3 描述", long: true }
+        ]},
+        { title: "关于我", fields: [
+          { key: "about_kicker", label: "英文小标题" },
+          { key: "about_title", label: "区块标题" },
+          { key: "about_p1", label: "第一段自我介绍", long: true },
+          { key: "about_p2", label: "第二段自我介绍", long: true },
+          { key: "principle1_title", label: "原则 1 标题" },
+          { key: "principle1_desc", label: "原则 1 描述", long: true },
+          { key: "principle2_title", label: "原则 2 标题" },
+          { key: "principle2_desc", label: "原则 2 描述", long: true },
+          { key: "principle3_title", label: "原则 3 标题" },
+          { key: "principle3_desc", label: "原则 3 描述", long: true },
+          { key: "profile_name", label: "资料卡姓名" },
+          { key: "profile_role", label: "资料卡身份" },
+          { key: "profile_btn", label: "资料卡按钮文字" }
+        ]},
+        { title: "联系方式", fields: [
+          { key: "contact_kicker", label: "英文小标题" },
+          { key: "contact_title", label: "区块标题" },
+          { key: "contact_desc", label: "联系说明", long: true },
+          { key: "contact_btn_primary", label: "主按钮文字" },
+          { key: "contact_btn_secondary", label: "次按钮文字" }
+        ]}
+      ];
+
+      function $(id) { return document.getElementById(id); }
+
+      function escapeHtml(value) {
+        return String(value == null ? "" : value).replace(/[&<>"']/g, function (ch) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+        });
+      }
+
+      function fmt(n) { return Number(n || 0).toLocaleString("zh-CN"); }
+
+      function formatTime(iso) {
+        try {
+          return new Date(iso).toLocaleString("zh-CN", {
+            timeZone: "Asia/Shanghai", month: "2-digit", day: "2-digit",
+            hour: "2-digit", minute: "2-digit", hour12: false
+          });
+        } catch (e) { return "—"; }
+      }
+
+      function formatNow() {
+        try {
+          return new Date().toLocaleTimeString("zh-CN", { timeZone: "Asia/Shanghai", hour12: false });
+        } catch (e) { return ""; }
+      }
+
+      function toast(message) {
+        var el = $("toast");
+        el.textContent = message;
+        el.classList.remove("hidden");
+        clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(function () { el.classList.add("hidden"); }, 3200);
+      }
+
+      /* ===== Session storage ===== */
+      function readStored() {
+        try {
+          var raw = localStorage.getItem(STORE_KEY) || sessionStorage.getItem(STORE_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) { return null; }
+      }
+
+      function clearStored() {
+        try { localStorage.removeItem(STORE_KEY); sessionStorage.removeItem(STORE_KEY); } catch (e) {}
+      }
+
+      function saveSession(session, remember) {
+        clearStored();
+        try {
+          var raw = JSON.stringify(session);
+          if (remember) localStorage.setItem(STORE_KEY, raw);
+          else sessionStorage.setItem(STORE_KEY, raw);
+        } catch (e) {}
+      }
+
+      function makeSession(data, remember) {
+        return {
+          access_token: data.access_token,
+          refresh_token: data.refresh_token,
+          expires_at: Date.now() + (Number(data.expires_in || 3600) * 1000),
+          email: (data.user && data.user.email) || CONFIG.adminEmail,
+          remember: !!remember
+        };
+      }
+
+      /* ===== Auth ===== */
+      function parseError(data, fallback) {
+        return (data && (data.error_description || data.msg || data.message || data.error)) || fallback;
+      }
+
+      async function authRequest(path, body) {
+        var res = await fetch(CONFIG.url + path, {
+          method: "POST",
+          headers: {
+            "apikey": CONFIG.key,
+            "Authorization": "Bearer " + CONFIG.key,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(body || {})
+        });
+        var text = await res.text();
+        var data = {};
+        try { data = text ? JSON.parse(text) : {}; } catch (e) {}
+        if (!res.ok) {
+          var err = new Error(parseError(data, "请求失败（" + res.status + "）"));
+          err.status = res.status;
+          err.code = data.error_code || data.error || "";
+          throw err;
+        }
+        return data;
+      }
+
+      async function refreshToken() {
+        if (!state.session || !state.session.refresh_token) {
+          var e = new Error("登录已失效"); e.status = 401; throw e;
+        }
+        var data = await authRequest("/auth/v1/token?grant_type=refresh_token", { refresh_token: state.session.refresh_token });
+        state.session = makeSession(data, state.session.remember);
+        saveSession(state.session, state.session.remember);
+      }
+
+      async function ensureToken() {
+        if (!state.session) { var err = new Error("未登录"); err.status = 401; throw err; }
+        if (state.session.expires_at - Date.now() < 60000) await refreshToken();
+        return state.session.access_token;
+      }
+
+      async function rpcStats(days) {
+        var token = await ensureToken();
+        var call = function (tk) {
+          return fetch(CONFIG.url + "/rest/v1/rpc/get_admin_stats", {
+            method: "POST",
+            headers: {
+              "apikey": CONFIG.key,
+              "Authorization": "Bearer " + tk,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ days: days })
+          });
+        };
+        var res = await call(token);
+        if (res.status === 401) {
+          await refreshToken();
+          res = await call(state.session.access_token);
+        }
+        var text = await res.text();
+        var data = {};
+        try { data = text ? JSON.parse(text) : {}; } catch (e) {}
+        if (!res.ok) {
+          var err = new Error(data.message || ("加载失败（" + res.status + "）"));
+          err.status = res.status;
+          throw err;
+        }
+        return data;
+      }
+
+      /* ===== View switching ===== */
+      function showLogin() {
+        $("dashboardView").classList.add("hidden");
+        $("loginView").classList.remove("hidden");
+        document.title = "数据后台 | 果栋橙的星球";
+        setTimeout(function () { var a = $("account"); if (a && !a.value) a.focus(); }, 50);
+      }
+
+      function showDashboard() {
+        $("loginView").classList.add("hidden");
+        $("dashboardView").classList.remove("hidden");
+        $("whoami").textContent = "已登录 · " + CONFIG.alias;
+        document.title = "数据后台 | 果栋橙的星球";
+        state.editorOpen = false;
+        state.guestbookOpen = false;
+        state.momentsOpen = false;
+        state.musicOpen = false;
+        $("contentEditor").classList.add("hidden");
+        $("guestbookAdmin").classList.add("hidden");
+        $("momentsAdmin").classList.add("hidden");
+        $("musicAdmin").classList.add("hidden");
+        $("dashMain").classList.remove("hidden");
+        $("contentBtn").textContent = "内容管理";
+        $("guestbookBtnLabel").textContent = "留言审核";
+        $("momentsBtnLabel").textContent = "朋友圈";
+        $("musicBtnLabel").textContent = "音乐";
+        refreshGuestbookPending();
+      }
+
+      function logout(silent) {
+        clearStored();
+        state.session = null;
+        state.data = null;
+        $("password").value = "";
+        $("alertBox").classList.add("hidden");
+        showLogin();
+        if (!silent) toast("已退出登录");
+      }
+
+      /* ===== Login handlers ===== */
+      $("togglePwd").addEventListener("click", function () {
+        var input = $("password");
+        var show = input.type === "password";
+        input.type = show ? "text" : "password";
+        this.textContent = show ? "隐藏" : "显示";
+        this.setAttribute("aria-label", show ? "隐藏密码" : "显示密码");
+      });
+
+      $("loginForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        var errorEl = $("loginError");
+        errorEl.classList.add("hidden");
+        var account = $("account").value.trim();
+        var password = $("password").value;
+        if (!account || !password) {
+          errorEl.textContent = "请输入账号和密码。";
+          errorEl.classList.remove("hidden");
+          return;
+        }
+        var email = "";
+        if (account.indexOf("@") >= 0) email = account;
+        else if (account.toLowerCase() === CONFIG.alias) email = CONFIG.adminEmail;
+        if (!email) {
+          errorEl.textContent = "账号或密码错误，请检查后重试。";
+          errorEl.classList.remove("hidden");
+          return;
+        }
+        var btn = $("loginBtn");
+        btn.disabled = true;
+        btn.textContent = "登录中...";
+        try {
+          var data = await authRequest("/auth/v1/token?grant_type=password", { email: email, password: password });
+          state.session = makeSession(data, $("remember").checked);
+          saveSession(state.session, state.session.remember);
+          $("password").value = "";
+          showDashboard();
+          await loadStats();
+        } catch (err) {
+          var msg = "账号或密码错误，请检查后重试。";
+          if (err && err.status && err.status !== 400 && err.status !== 422) {
+            msg = "登录失败：" + (err.message || "请稍后重试");
+          } else if (err && err.code && !/invalid|credentials|grant|email_not_confirmed/i.test(err.code + " " + err.message)) {
+            msg = "登录失败：" + err.message;
+          }
+          errorEl.textContent = msg;
+          errorEl.classList.remove("hidden");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "登录后台";
+        }
+      });
+
+      /* ===== Data loading & rendering ===== */
+      function setLoading(loading) {
+        state.loading = loading;
+        var btn = $("refreshBtn");
+        btn.disabled = loading;
+        btn.textContent = loading ? "刷新中..." : "刷新数据";
+      }
+
+      function showAlert(message) {
+        var el = $("alertBox");
+        el.textContent = message;
+        el.classList.remove("hidden");
+      }
+
+      function hideAlert() { $("alertBox").classList.add("hidden"); }
+
+      async function loadStats() {
+        if (!state.session || state.loading) return;
+        setLoading(true);
+        try {
+          var data = await rpcStats(state.days);
+          state.data = data;
+          renderDashboard(data);
+          hideAlert();
+          $("heroSub").textContent = "数据更新于 " + formatNow() + "（北京时间） · 当前统计最近 " + state.days + " 天";
+        } catch (err) {
+          if (err && (err.status === 401 || err.status === 403)) {
+            if (err.status === 401 && state.session && state.session.refresh_token) {
+              try {
+                await refreshToken();
+                var retryData = await rpcStats(state.days);
+                state.data = retryData;
+                renderDashboard(retryData);
+                hideAlert();
+                $("heroSub").textContent = "数据更新于 " + formatNow() + "（北京时间） · 当前统计最近 " + state.days + " 天";
+                return;
+              } catch (e2) { /* fall through to logout */ }
+            }
+            logout(true);
+            $("loginError").textContent = "登录已失效，请重新登录。";
+            $("loginError").classList.remove("hidden");
+          } else {
+            showAlert("数据加载失败：" + ((err && err.message) || "请稍后重试") + "。请点击右上角“刷新数据”重试。");
+          }
+        } finally {
+          setLoading(false);
+        }
+      }
+
+      function renderStatCards(t) {
+        var cards = [
+          { label: "今日浏览量", value: t.todayPv, sub: "今日访客 UV " + fmt(t.todayUv), accent: "rgba(34,211,238,.22)" },
+          { label: "近 " + state.days + " 天浏览量", value: t.rangePv, sub: "近 " + state.days + " 天访客 UV " + fmt(t.rangeUv), accent: "rgba(79,140,255,.22)" },
+          { label: "累计浏览量", value: t.pv, sub: "累计访客 UV " + fmt(t.uv) + " · 回访 " + fmt(t.returningUv), accent: "rgba(139,92,246,.22)" },
+          { label: "当前在线", value: t.liveUv, sub: "最近 5 分钟活跃访客", accent: "rgba(52,211,153,.22)" }
+        ];
+        $("statCards").innerHTML = cards.map(function (c) {
+          return '<div class="stat-card" style="--accent:' + c.accent + '">' +
+            '<p class="stat-label">' + escapeHtml(c.label) + '</p>' +
+            '<p class="stat-value">' + fmt(c.value) + '</p>' +
+            '<p class="stat-sub">' + escapeHtml(c.sub) + '</p>' +
+          '</div>';
+        }).join("");
+      }
+
+      function sourceLabel(ref) {
+        if (!ref) return "直接访问";
+        try {
+          var u = new URL(ref);
+          return (u.hostname || ref).replace(/^www\./, "");
+        } catch (e) { return ref; }
+      }
+
+      function renderRankList(elId, items, config) {
+        var el = $(elId);
+        if (!items || !items.length) {
+          el.innerHTML = '<div class="list-empty">' + escapeHtml(config.empty || "暂无数据") + '</div>';
+          return;
+        }
+        var max = 0;
+        items.forEach(function (it) { max = Math.max(max, Number(it[config.valueKey] || 0)); });
+        if (!max) max = 1;
+        el.innerHTML = items.map(function (it) {
+          var value = Number(it[config.valueKey] || 0);
+          var pct = Math.max(2, Math.round(value / max * 100));
+          var label = config.label ? config.label(it) : it[config.nameKey];
+          var sub = config.sub ? config.sub(it) : "";
+          return '<div class="rank-item">' +
+            '<div class="rank-top">' +
+              '<span class="rank-name' + (config.mono ? " mono" : "") + '" title="' + escapeHtml(label) + '">' + escapeHtml(label) + '</span>' +
+              '<span class="rank-value">' + fmt(value) + (config.unit ? ' <span class="rank-meta">' + escapeHtml(config.unit) + '</span>' : '') + '</span>' +
+            '</div>' +
+            '<div class="rank-bar"><div class="rank-fill" style="width:' + pct + '%"></div></div>' +
+            (sub ? '<div class="rank-meta" style="margin:5px 0 0;">' + escapeHtml(sub) + '</div>' : '') +
+          '</div>';
+        }).join("");
+      }
+
+      var COUNTRY_NAMES = {
+        "china": "中国", "singapore": "新加坡", "united states": "美国", "united states of america": "美国",
+        "japan": "日本", "south korea": "韩国", "korea": "韩国", "malaysia": "马来西亚",
+        "australia": "澳大利亚", "united kingdom": "英国", "canada": "加拿大", "germany": "德国",
+        "france": "法国", "netherlands": "荷兰", "hong kong": "中国香港", "taiwan": "中国台湾",
+        "macao": "中国澳门", "macau": "中国澳门", "thailand": "泰国", "vietnam": "越南",
+        "philippines": "菲律宾", "indonesia": "印度尼西亚", "india": "印度"
+      };
+
+      function translateCountry(name) {
+        if (!name) return "";
+        var raw = String(name).trim();
+        var key = raw.toLowerCase();
+        return COUNTRY_NAMES[key] || raw;
+      }
+
+      function locationText(obj) {
+        if (!obj) return "未知";
+        var rawCountry = String(obj.country || "").trim();
+        var country = translateCountry(rawCountry);
+        var region = String(obj.region || "").trim();
+        var city = String(obj.city || "").trim();
+        if (!country && !region && !city) return "未知";
+        if (country === "未知" && !region && !city) return "未知";
+        var parts = [];
+        if (country && country !== "未知") parts.push(country);
+        if (region && region.toLowerCase() !== rawCountry.toLowerCase() && region.toLowerCase() !== country.toLowerCase()) parts.push(region);
+        if (city && city.toLowerCase() !== region.toLowerCase() && city.toLowerCase() !== rawCountry.toLowerCase() && city.toLowerCase() !== country.toLowerCase()) parts.push(city);
+        return parts.length ? parts.join(" · ") : "未知";
+      }
+
+      function renderRecent(recent) {
+        var body = $("recentBody");
+        if (!recent || !recent.length) {
+          body.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted-2);padding:26px 10px;">还没有访问记录</td></tr>';
+          return;
+        }
+        body.innerHTML = recent.map(function (r) {
+          var path = String(r.path || "/");
+          var pathHtml;
+          if (path.charAt(0) === "/" && path.charAt(1) !== "/") {
+            pathHtml = '<a class="path-link" href="' + escapeHtml(path) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(path) + '</a>';
+          } else {
+            pathHtml = '<span class="path-link">' + escapeHtml(path) + '</span>';
+          }
+          var dev = [r.device, r.browser].filter(Boolean).join(" / ") || "未知";
+          return '<tr>' +
+            '<td>' + escapeHtml(formatTime(r.createdAt)) + '</td>' +
+            '<td>' + pathHtml + (r.title ? '<div class="rank-meta" style="margin-top:3px;">' + escapeHtml(r.title) + '</div>' : '') + '</td>' +
+            '<td>' + escapeHtml(locationText(r)) + '</td>' +
+            '<td><span class="badge">' + escapeHtml(dev) + '</span></td>' +
+            '<td>' + escapeHtml(sourceLabel(r.referrer)) + '</td>' +
+          '</tr>';
+        }).join("");
+      }
+
+      function renderDashboard(data) {
+        var t = data.totals || {};
+        renderStatCards(t);
+        $("chartSub").textContent = "最近 " + state.days + " 天 · 按天统计的浏览量与访客数";
+
+        var pages = (data.pages || []).map(function (p) { return { name: p.path || "/", pv: Number(p.pv || 0), uv: Number(p.uv || 0) }; });
+        renderRankList("pagesList", pages, {
+          nameKey: "name", valueKey: "pv", unit: "次", mono: true,
+          label: function (it) { return it.name; },
+          sub: function (it) { return "独立访客 UV " + fmt(it.uv); },
+          empty: "暂无页面数据"
+        });
+
+        var refs = (data.referrers || []).map(function (p) { return { name: sourceLabel(p.source), raw: p.source, pv: Number(p.pv || 0), uv: Number(p.uv || 0) }; });
+        renderRankList("referrersList", refs, {
+          nameKey: "name", valueKey: "pv", unit: "次",
+          label: function (it) { return it.name; },
+          sub: function (it) { return it.name === "直接访问" ? "直接输入网址或书签访问" : "独立访客 UV " + fmt(it.uv); },
+          empty: "暂无来源数据"
+        });
+
+        var locs = (data.locations || []).map(function (l) {
+          return { name: locationText(l), pv: Number(l.pv || 0), uv: Number(l.uv || 0) };
+        });
+        renderRankList("locationsList", locs, {
+          nameKey: "name", valueKey: "pv", unit: "次",
+          label: function (it) { return it.name; },
+          sub: function (it) { return "独立访客 UV " + fmt(it.uv); },
+          empty: "暂无地区数据（新访客访问后会自动记录）"
+        });
+
+        var totalDevice = (data.devices || []).reduce(function (s, d) { return s + Number(d.count || 0); }, 0) || 1;
+        var devs = (data.devices || []).map(function (d) { return { name: d.name || "未知", count: Number(d.count || 0) }; });
+        renderRankList("devicesList", devs, {
+          nameKey: "name", valueKey: "count", unit: "次",
+          label: function (it) { return it.name; },
+          sub: function (it) { return "占比 " + Math.round(it.count / totalDevice * 100) + "%"; },
+          empty: "暂无设备数据"
+        });
+
+        var totalBrowser = (data.browsers || []).reduce(function (s, d) { return s + Number(d.count || 0); }, 0) || 1;
+        var brows = (data.browsers || []).map(function (d) { return { name: d.name || "未知", count: Number(d.count || 0) }; });
+        renderRankList("browsersList", brows, {
+          nameKey: "name", valueKey: "count", unit: "次",
+          label: function (it) { return it.name; },
+          sub: function (it) { return "占比 " + Math.round(it.count / totalBrowser * 100) + "%"; },
+          empty: "暂无浏览器数据"
+        });
+
+        var returning = Number(t.returningUv || 0);
+        var newUv = Math.max(0, Number(t.uv || 0) - returning);
+        var visTotal = Math.max(1, Number(t.uv || 0));
+        var visitorTypes = [
+          { name: "新访客", count: newUv, note: "只在网站上出现过 1 次" },
+          { name: "回访访客", count: returning, note: "访问过 2 次及以上" }
+        ];
+        renderRankList("visitorTypeList", visitorTypes, {
+          nameKey: "name", valueKey: "count", unit: "人",
+          label: function (it) { return it.name; },
+          sub: function (it) { return it.note + " · 占累计访客 " + Math.round(it.count / visTotal * 100) + "%"; },
+          empty: "暂无访客数据"
+        });
+
+        renderRecent(data.recent || []);
+        drawTrend();
+      }
+
+      /* ===== Trend chart (Canvas) ===== */
+      function drawTrend() {
+        var canvas = $("trendChart");
+        var empty = $("chartEmpty");
+        if (!canvas || !state.data) return;
+        var daily = state.data.daily || [];
+        var hasData = daily.some(function (d) { return Number(d.pv || 0) > 0 || Number(d.uv || 0) > 0; });
+        empty.classList.toggle("hidden", hasData);
+        var wrap = canvas.parentElement;
+        var width = Math.max(280, wrap.clientWidth || 600);
+        var height = 300;
+        var dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        canvas.style.width = "100%";
+        canvas.style.height = height + "px";
+        var ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, width, height);
+        if (!hasData) return;
+
+        var padL = width < 560 ? 30 : 42;
+        var padR = 14;
+        var padT = 16;
+        var padB = 30;
+        var plotW = width - padL - padR;
+        var plotH = height - padT - padB;
+        var maxVal = 1;
+        daily.forEach(function (d) { maxVal = Math.max(maxVal, Number(d.pv || 0), Number(d.uv || 0)); });
+        maxVal = Math.ceil(maxVal / 4) * 4;
+        if (maxVal < 4) maxVal = 4;
+
+        function xPos(i) { return padL + (daily.length <= 1 ? plotW / 2 : (i / (daily.length - 1)) * plotW); }
+        function yPos(v) { return padT + plotH - (Number(v || 0) / maxVal) * plotH; }
+
+        // grid + y labels
+        ctx.font = "11px system-ui, -apple-system, 'Segoe UI', sans-serif";
+        ctx.textBaseline = "middle";
+        ctx.textAlign = "right";
+        for (var g = 0; g <= 4; g++) {
+          var val = Math.round(maxVal * g / 4);
+          var gy = padT + plotH - (g / 4) * plotH;
+          ctx.strokeStyle = "rgba(140,160,255,0.12)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(padL, gy + 0.5);
+          ctx.lineTo(width - padR, gy + 0.5);
+          ctx.stroke();
+          ctx.fillStyle = "#6f7ca3";
+          ctx.fillText(String(val), padL - 8, gy);
+        }
+
+        // PV bars
+        var slot = plotW / Math.max(1, daily.length);
+        var barW = Math.max(2, Math.min(22, slot * 0.48));
+        var grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+        grad.addColorStop(0, "rgba(34,211,238,0.95)");
+        grad.addColorStop(1, "rgba(79,140,255,0.38)");
+        daily.forEach(function (d, i) {
+          var pv = Number(d.pv || 0);
+          if (!pv) return;
+          var bx = padL + slot * i + (slot - barW) / 2;
+          var by = yPos(pv);
+          var bh = Math.max(2, padT + plotH - by);
+          ctx.fillStyle = grad;
+          if (typeof ctx.roundRect === "function") {
+            ctx.beginPath();
+            ctx.roundRect(bx, by, barW, bh, [Math.min(4, barW / 2), Math.min(4, barW / 2), 0, 0]);
+            ctx.fill();
+          } else {
+            ctx.fillRect(bx, by, barW, bh);
+          }
+        });
+
+        // UV line
+        ctx.strokeStyle = "#a78bfa";
+        ctx.lineWidth = 2;
+        ctx.lineJoin = "round";
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        daily.forEach(function (d, i) {
+          var x = xPos(i), y = yPos(d.uv);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        daily.forEach(function (d, i) {
+          var uv = Number(d.uv || 0);
+          if (!uv && daily.length > 40) return;
+          var x = xPos(i), y = yPos(uv);
+          ctx.beginPath();
+          ctx.arc(x, y, daily.length > 45 ? 1.8 : 2.6, 0, Math.PI * 2);
+          ctx.fillStyle = "#0b1124";
+          ctx.fill();
+          ctx.strokeStyle = "#a78bfa";
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+        });
+
+        // X labels
+        var labelStep = Math.max(1, Math.ceil(daily.length / (width < 560 ? 5 : 10)));
+        ctx.fillStyle = "#6f7ca3";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        daily.forEach(function (d, i) {
+          if (i % labelStep !== 0 && i !== daily.length - 1) return;
+          var slotCenter = padL + slot * i + slot / 2;
+          if (daily.length === 1) slotCenter = padL + plotW / 2;
+          ctx.fillText(d.date || "", slotCenter, padT + plotH + 9);
+        });
+      }
+
+      window.addEventListener("resize", function () {
+        clearTimeout(state.resizeTimer);
+        state.resizeTimer = setTimeout(drawTrend, 160);
+      });
+
+      /* ===== Content editor ===== */
+      function editorAlert(message, type) {
+        var el = $("editorAlert");
+        el.textContent = message;
+        el.classList.remove("hidden", "success");
+        if (type === "success") el.classList.add("success");
+      }
+
+      function fieldValue(el) {
+        var type = el.getAttribute("data-type");
+        var raw = el.value.trim();
+        if (type === "list") {
+          return raw.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+        }
+        return raw;
+      }
+
+      function fieldEqual(a, b) {
+        if (Array.isArray(a) || Array.isArray(b)) {
+          return JSON.stringify(Array.isArray(a) ? a : []) === JSON.stringify(Array.isArray(b) ? b : []);
+        }
+        return String(a == null ? "" : a) === String(b == null ? "" : b);
+      }
+
+      function updateFieldChanged(el) {
+        var key = el.getAttribute("data-key");
+        var changed = !fieldEqual(fieldValue(el), state.editorDefaults[key]);
+        el.classList.toggle("changed", changed);
+      }
+
+      function renderEditor(fields) {
+        $("contentGroups").innerHTML = CONTENT_GROUPS.map(function (group, gi) {
+          var inner = group.fields.map(function (f) {
+            var def = state.editorDefaults[f.key];
+            var val = Object.prototype.hasOwnProperty.call(state.contentOverrides, f.key) ? state.contentOverrides[f.key] : def;
+            if (Array.isArray(val)) val = val.join("\n");
+            var rows = f.type === "list" ? 5 : (f.long ? 4 : 2);
+            var full = f.long || f.type === "list" ? " full" : "";
+            return '<div class="editor-field' + full + '">' +
+              '<label for="edit_' + escapeHtml(f.key) + '">' + escapeHtml(f.label) + '</label>' +
+              '<textarea id="edit_' + escapeHtml(f.key) + '" data-key="' + escapeHtml(f.key) + '" data-type="' + escapeHtml(f.type || "text") + '" rows="' + rows + '">' + escapeHtml(val == null ? "" : String(val)) + '</textarea>' +
+            '</div>';
+          }).join("");
+          return '<details class="editor-group"' + (gi === 0 ? " open" : "") + '><summary>' + escapeHtml(group.title) + '</summary><div class="editor-fields">' + inner + '</div></details>';
+        }).join("");
+
+        Array.prototype.forEach.call(document.querySelectorAll("#contentGroups textarea[data-key]"), updateFieldChanged);
+        $("editorSub").textContent = "共 " + fields.length + " 个可编辑文字字段 · 修改后点击「保存并发布」，刷新前台页面即可看到。";
+      }
+
+      async function openContentEditor() {
+        if (!state.session) return;
+        if (state.momentsOpen) closeMomentsAdmin();
+        if (state.musicOpen) closeMusicAdmin();
+        state.editorOpen = true;
+        state.guestbookOpen = false;
+        $("guestbookAdmin").classList.add("hidden");
+        $("guestbookBtnLabel").textContent = "留言审核";
+        $("dashMain").classList.add("hidden");
+        $("contentEditor").classList.remove("hidden");
+        $("contentBtn").textContent = "返回数据";
+        $("editorAlert").classList.add("hidden");
+        $("contentForm").classList.add("hidden");
+        $("editorFooter").classList.add("hidden");
+        $("editorLoading").classList.remove("hidden");
+        $("editorLoading").innerHTML = '<div class="list-empty">正在加载前台文字...</div>';
+        window.scrollTo({ top: 0, behavior: "smooth" });
+
+        try {
+          var htmlText = "";
+          var paths = ["/index.html", "/"];
+          for (var i = 0; i < paths.length; i++) {
+            try {
+              var hr = await fetch(paths[i], { cache: "no-store" });
+              if (hr.ok) {
+                var t = await hr.text();
+                if (t.indexOf("hero_title_1") >= 0) { htmlText = t; break; }
+              }
+            } catch (e) { /* try next */ }
+          }
+          if (!htmlText) throw new Error("无法读取前台页面");
+          var doc = new DOMParser().parseFromString(htmlText, "text/html");
+          var fields = [];
+          CONTENT_GROUPS.forEach(function (group) { fields = fields.concat(group.fields); });
+
+          var defaults = {};
+          fields.forEach(function (f) {
+            if (f.type === "list") {
+              var listEl = doc.querySelector('[data-edit-list="' + f.key + '"]');
+              defaults[f.key] = listEl ? Array.prototype.map.call(listEl.children, function (ch) { return ch.textContent.trim(); }).filter(Boolean) : [];
+            } else if (f.key === "page_title") {
+              var titleEl = doc.querySelector("title");
+              defaults[f.key] = titleEl ? titleEl.textContent.trim() : "";
+            } else {
+              var el = doc.querySelector('[data-edit="' + f.key + '"]');
+              defaults[f.key] = el ? el.textContent.trim() : "";
+            }
+          });
+          state.editorDefaults = defaults;
+
+          var cr = await fetch(CONFIG.url + "/rest/v1/site_content?id=eq.main&select=content", {
+            headers: { "apikey": CONFIG.key, "Authorization": "Bearer " + CONFIG.key, "Accept": "application/json" },
+            cache: "no-store"
+          });
+          var rows = cr.ok ? await cr.json() : [];
+          state.contentOverrides = (Array.isArray(rows) && rows[0] && rows[0].content && typeof rows[0].content === "object") ? rows[0].content : {};
+
+          renderEditor(fields);
+          $("editorLoading").classList.add("hidden");
+          $("contentForm").classList.remove("hidden");
+          $("editorFooter").classList.remove("hidden");
+        } catch (err) {
+          $("editorLoading").innerHTML = '<div class="list-empty">加载失败：' + escapeHtml((err && err.message) || "请稍后重试") + '</div>';
+          editorAlert("加载前台文字失败：" + ((err && err.message) || "请稍后重试"), "error");
+        }
+      }
+
+      function closeContentEditor() {
+        state.editorOpen = false;
+        $("contentEditor").classList.add("hidden");
+        $("dashMain").classList.remove("hidden");
+        $("contentBtn").textContent = "内容管理";
+      }
+
+      function toggleContentEditor() {
+        if (state.editorOpen) closeContentEditor();
+        else openContentEditor();
+      }
+
+      function resetEditor() {
+        Array.prototype.forEach.call(document.querySelectorAll("#contentGroups textarea[data-key]"), function (el) {
+          var key = el.getAttribute("data-key");
+          var def = state.editorDefaults[key];
+          el.value = Array.isArray(def) ? def.join("\n") : (def == null ? "" : String(def));
+          updateFieldChanged(el);
+        });
+        editorAlert("已恢复为网页默认文字，点击「保存并发布」后才会生效。", "success");
+      }
+
+      function collectEditorContent() {
+        var content = {};
+        Array.prototype.forEach.call(document.querySelectorAll("#contentGroups textarea[data-key]"), function (el) {
+          var key = el.getAttribute("data-key");
+          var val = fieldValue(el);
+          if (!fieldEqual(val, state.editorDefaults[key])) content[key] = val;
+        });
+        return content;
+      }
+
+      async function saveContentRpc(contentObj) {
+        var token = await ensureToken();
+        var call = function (tk) {
+          return fetch(CONFIG.url + "/rest/v1/rpc/save_site_content", {
+            method: "POST",
+            headers: {
+              "apikey": CONFIG.key,
+              "Authorization": "Bearer " + tk,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ new_content: contentObj })
+          });
+        };
+        var res = await call(token);
+        if (res.status === 401) {
+          await refreshToken();
+          res = await call(state.session.access_token);
+        }
+        var text = await res.text();
+        var data = {};
+        try { data = text ? JSON.parse(text) : {}; } catch (e) {}
+        if (!res.ok) {
+          var err = new Error(data.message || ("保存失败（" + res.status + "）"));
+          err.status = res.status;
+          throw err;
+        }
+        return data;
+      }
+
+      async function saveEditor() {
+        if (!state.session) return;
+        var btns = [$("editorSaveBtn"), $("editorSaveBtn2")];
+        var oldText = btns.map(function (b) { return b.textContent; });
+        btns.forEach(function (b) { b.disabled = true; b.textContent = "保存中..."; });
+        try {
+          var content = collectEditorContent();
+          await saveContentRpc(content);
+          state.contentOverrides = content;
+          editorAlert("已保存并发布（" + formatNow() + "）。刷新前台页面即可看到最新内容。", "success");
+          toast("前台文字已保存并发布");
+        } catch (err) {
+          if (err && err.status === 401) {
+            logout(true);
+            $("loginError").textContent = "登录已失效，请重新登录。";
+            $("loginError").classList.remove("hidden");
+            return;
+          }
+          editorAlert("保存失败：" + ((err && err.message) || "请稍后重试"), "error");
+        } finally {
+          btns.forEach(function (b, i) { b.disabled = false; b.textContent = oldText[i]; });
+        }
+      }
+
+      $("contentBtn").addEventListener("click", toggleContentEditor);
+      $("editorBackBtn").addEventListener("click", closeContentEditor);
+      $("editorResetBtn").addEventListener("click", resetEditor);
+      $("editorSaveBtn").addEventListener("click", saveEditor);
+      $("editorSaveBtn2").addEventListener("click", saveEditor);
+      $("contentGroups").addEventListener("input", function (e) {
+        if (e.target && e.target.matches && e.target.matches("textarea[data-key]")) updateFieldChanged(e.target);
+      });
+
+      /* ===== Guestbook moderation ===== */
+      function showGbAdminAlert(message, type) {
+        var el = $("gbAdminAlert");
+        el.textContent = message;
+        el.classList.remove("hidden", "success");
+        if (type === "success") el.classList.add("success");
+      }
+      function hideGbAdminAlert() { $("gbAdminAlert").classList.add("hidden"); }
+
+      async function gbAdminRequest(path, method, body) {
+        var token = await ensureToken();
+        var call = function (tk) {
+          var headers = {
+            "apikey": CONFIG.key,
+            "Authorization": "Bearer " + tk,
+            "Accept": "application/json"
+          };
+          if (body !== undefined) headers["Content-Type"] = "application/json";
+          return fetch(CONFIG.url + path, {
+            method: method || "GET",
+            headers: headers,
+            body: body !== undefined ? JSON.stringify(body) : undefined,
+            cache: "no-store"
+          });
+        };
+        var res = await call(token);
+        if (res.status === 401) {
+          await refreshToken();
+          res = await call(state.session.access_token);
+        }
+        var text = await res.text();
+        var data = null;
+        try { data = text ? JSON.parse(text) : null; } catch (e) {}
+        if (!res.ok) {
+          var err = new Error((data && (data.message || data.error_description || data.msg || data.error)) || ("请求失败（" + res.status + "）"));
+          err.status = res.status;
+          throw err;
+        }
+        return data;
+      }
+
+      function updateGuestbookPendingBadge(count) {
+        var el = $("guestbookPending");
+        if (!el) return;
+        if (count > 0) {
+          el.textContent = count > 99 ? "99+" : String(count);
+          el.classList.remove("hidden");
+        } else {
+          el.classList.add("hidden");
+        }
+      }
+
+      async function refreshGuestbookPending() {
+        if (!state.session) return;
+        try {
+          var rows = await gbAdminRequest("/rest/v1/guestbook?select=id&reviewed=eq.false&hidden=eq.false&limit=1000", "GET");
+          updateGuestbookPendingBadge(Array.isArray(rows) ? rows.length : 0);
+        } catch (err) { /* 留言升级字段尚未就绪时静默 */ }
+      }
+
+      function renderGuestbookAdmin() {
+        var rows = state.guestbookRows || [];
+        var hiddenCount = rows.filter(function (r) { return !!r.hidden; }).length;
+        var publicCount = rows.length - hiddenCount;
+        var pinnedCount = rows.filter(function (r) { return !!r.pinned && !r.hidden; }).length;
+        var likesTotal = rows.reduce(function (sum, r) { return sum + (Number(r.likes) || 0); }, 0);
+        $("gbAdminCount").textContent = "共 " + rows.length + " 条 · 公开 " + publicCount + " · 已隐藏 " + hiddenCount + " · 置顶 " + pinnedCount + " · 累计赞 " + likesTotal + " · 刷新于 " + formatNow();
+        var filter = state.guestbookFilter || "all";
+        var list = rows.filter(function (r) {
+          if (filter === "hidden") return !!r.hidden;
+          if (filter === "public") return !r.hidden;
+          return true;
+        });
+        var box = $("gbAdminList");
+        if (!list.length) {
+          box.innerHTML = '<div class="list-empty">' + (rows.length ? "当前筛选下没有留言。" : "还没有访客留言。") + "</div>";
+          return;
+        }
+        box.innerHTML = list.map(function (row) {
+          var hidden = !!row.hidden;
+          var pinned = !!row.pinned;
+          var reviewed = !!row.reviewed;
+          var name = escapeHtml(row.name || "匿名访客");
+          var message = escapeHtml(row.message || "");
+          var id = escapeHtml(row.id || "");
+          var reply = row.reply ? escapeHtml(row.reply) : "";
+          return '<article class="gb-admin-item' + (hidden ? " is-hidden" : "") + (pinned ? " is-pinned" : "") + '">' +
+            '<div class="gb-admin-main">' +
+              '<div class="gb-admin-meta">' +
+                '<strong>' + name + "</strong>" +
+                '<time>' + escapeHtml(formatTime(row.created_at)) + "</time>" +
+                (hidden ? '<span class="badge hidden-tag">已隐藏 · 前台不显示</span>' : '<span class="badge public-tag">已公开</span>') +
+                (pinned ? '<span class="badge pin-tag">置顶</span>' : "") +
+                (!reviewed ? '<span class="badge new-tag">新留言</span>' : "") +
+                '<span class="badge like-tag">♥ ' + (Number(row.likes) || 0) + "</span>" +
+              "</div>" +
+              '<p class="gb-admin-message">' + message + "</p>" +
+              (reply ? '<div class="gb-admin-reply"><strong>果栋橙 回复：</strong>' + reply + "</div>" : "") +
+            "</div>" +
+            '<div class="gb-admin-actions">' +
+              '<button type="button" class="btn btn-ghost btn-sm" data-gb-action="reply" data-id="' + id + '">' + (reply ? "改回复" : "回复") + "</button>" +
+              '<button type="button" class="btn btn-ghost btn-sm" data-gb-action="pin" data-id="' + id + '">' + (pinned ? "取消置顶" : "置顶") + "</button>" +
+              '<button type="button" class="btn btn-sm ' + (hidden ? "btn-primary" : "btn-warn") + '" data-gb-action="' + (hidden ? "show" : "hide") + '" data-id="' + id + '">' + (hidden ? "恢复公开" : "隐藏") + "</button>" +
+              '<button type="button" class="btn btn-danger btn-sm" data-gb-action="delete" data-id="' + id + '">删除</button>' +
+            "</div>" +
+          "</article>";
+        }).join("");
+      }
+
+      async function loadGuestbookAdmin() {
+        if (!state.session || state.guestbookLoading) return;
+        state.guestbookLoading = true;
+        var btn = $("gbAdminRefreshBtn");
+        btn.disabled = true;
+        btn.textContent = "刷新中...";
+        try {
+          var rows = await gbAdminRequest("/rest/v1/guestbook?select=id,name,message,hidden,created_at,reply,pinned,likes,reviewed&order=pinned.desc,created_at.desc&limit=200", "GET");
+          state.guestbookRows = Array.isArray(rows) ? rows : [];
+          renderGuestbookAdmin();
+          hideGbAdminAlert();
+          updateGuestbookPendingBadge(0);
+          var unreviewed = state.guestbookRows.filter(function (r) { return !r.reviewed; });
+          if (unreviewed.length) {
+            unreviewed.forEach(function (r) { r.reviewed = true; });
+            renderGuestbookAdmin();
+            var ids = unreviewed.map(function (r) { return r.id; });
+            gbAdminRequest("/rest/v1/guestbook?id=in.(" + ids.map(encodeURIComponent).join(",") + ")", "PATCH", { reviewed: true }).catch(function () {
+              unreviewed.forEach(function (r) { r.reviewed = false; });
+              renderGuestbookAdmin();
+            });
+          }
+        } catch (err) {
+          if (err && err.status === 401) {
+            logout(true);
+            $("loginError").textContent = "登录已失效，请重新登录。";
+            $("loginError").classList.remove("hidden");
+            return;
+          }
+          $("gbAdminList").innerHTML = '<div class="list-empty">加载留言失败：' + escapeHtml((err && err.message) || "请稍后重试") + "</div>";
+          showGbAdminAlert("加载留言失败：" + ((err && err.message) || "请稍后重试"), "error");
+        } finally {
+          state.guestbookLoading = false;
+          btn.disabled = false;
+          btn.textContent = "刷新留言";
+        }
+      }
+
+      function openGuestbookAdmin() {
+        if (!state.session) return;
+        if (state.editorOpen) closeContentEditor();
+        if (state.momentsOpen) closeMomentsAdmin();
+        if (state.musicOpen) closeMusicAdmin();
+        state.guestbookOpen = true;
+        $("dashMain").classList.add("hidden");
+        $("guestbookAdmin").classList.remove("hidden");
+        $("guestbookBtnLabel").textContent = "返回数据";
+        hideGbAdminAlert();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        if (!state.guestbookRows.length) $("gbAdminList").innerHTML = '<div class="list-empty">正在加载留言…</div>';
+        loadGuestbookAdmin();
+      }
+
+      function closeGuestbookAdmin() {
+        state.guestbookOpen = false;
+        $("guestbookAdmin").classList.add("hidden");
+        $("dashMain").classList.remove("hidden");
+        $("guestbookBtnLabel").textContent = "留言审核";
+      }
+
+      function toggleGuestbookAdmin() {
+        if (state.guestbookOpen) closeGuestbookAdmin();
+        else openGuestbookAdmin();
+      }
+
+      $("guestbookBtn").addEventListener("click", toggleGuestbookAdmin);
+      $("gbAdminBackBtn").addEventListener("click", closeGuestbookAdmin);
+      $("gbAdminRefreshBtn").addEventListener("click", function () { loadGuestbookAdmin(); });
+      $("gbAdminFilters").addEventListener("click", function (e) {
+        var btn = e.target.closest("button[data-filter]");
+        if (!btn) return;
+        state.guestbookFilter = btn.getAttribute("data-filter") || "all";
+        Array.prototype.forEach.call(this.querySelectorAll("button[data-filter]"), function (b) {
+          b.classList.toggle("active", b === btn);
+        });
+        renderGuestbookAdmin();
+      });
+      $("gbAdminList").addEventListener("click", async function (e) {
+        var btn = e.target.closest("button[data-gb-action]");
+        if (!btn || !state.session) return;
+        var action = btn.getAttribute("data-gb-action");
+        var id = btn.getAttribute("data-id");
+        var row = state.guestbookRows.filter(function (r) { return String(r.id) === String(id); })[0];
+        if (!row) return;
+        if (action === "reply") {
+          var nextReply = window.prompt("回复「" + (row.name || "匿名访客") + "」的留言（最多 300 字，留空保存可清除回复）：", row.reply || "");
+          if (nextReply === null) return;
+          nextReply = nextReply.trim().slice(0, 300);
+          btn.disabled = true;
+          try {
+            await gbAdminRequest("/rest/v1/guestbook?id=eq." + encodeURIComponent(id), "PATCH", { reply: nextReply || null });
+            row.reply = nextReply;
+            renderGuestbookAdmin();
+            showGbAdminAlert(nextReply ? "已回复「" + (row.name || "匿名访客") + "」，回复会展示在前台留言下方。" : "已清除对「" + (row.name || "匿名访客") + "」的回复。", "success");
+            toast(nextReply ? "回复已发布" : "回复已清除");
+          } catch (err) {
+            if (err && err.status === 401) { logout(true); $("loginError").textContent = "登录已失效，请重新登录。"; $("loginError").classList.remove("hidden"); return; }
+            showGbAdminAlert("保存回复失败：" + ((err && err.message) || "请稍后重试"), "error");
+            btn.disabled = false;
+          }
+          return;
+        }
+        if (action === "pin") {
+          var nextPinned = !row.pinned;
+          btn.disabled = true;
+          try {
+            await gbAdminRequest("/rest/v1/guestbook?id=eq." + encodeURIComponent(id), "PATCH", { pinned: nextPinned });
+            row.pinned = nextPinned;
+            state.guestbookRows.sort(function (a, b) {
+              if (!!a.pinned !== !!b.pinned) return a.pinned ? -1 : 1;
+              return String(b.created_at || "").localeCompare(String(a.created_at || ""));
+            });
+            renderGuestbookAdmin();
+            showGbAdminAlert(nextPinned ? "已置顶「" + (row.name || "匿名访客") + "」的留言，前台会排在留言列表最前面。" : "已取消置顶「" + (row.name || "匿名访客") + "」的留言。", "success");
+            toast(nextPinned ? "留言已置顶" : "已取消置顶");
+          } catch (err) {
+            if (err && err.status === 401) { logout(true); $("loginError").textContent = "登录已失效，请重新登录。"; $("loginError").classList.remove("hidden"); return; }
+            showGbAdminAlert((nextPinned ? "置顶" : "取消置顶") + "失败：" + ((err && err.message) || "请稍后重试"), "error");
+            btn.disabled = false;
+          }
+          return;
+        }
+        if (action === "delete") {
+          var preview = String(row.message || "").slice(0, 36) + (String(row.message || "").length > 36 ? "…" : "");
+          if (!window.confirm("确定要彻底删除这条留言吗？\n\n" + (row.name || "匿名访客") + "：" + preview + "\n\n删除后无法恢复。")) return;
+          btn.disabled = true;
+          try {
+            await gbAdminRequest("/rest/v1/guestbook?id=eq." + encodeURIComponent(id), "DELETE");
+            state.guestbookRows = state.guestbookRows.filter(function (r) { return String(r.id) !== String(id); });
+            renderGuestbookAdmin();
+            showGbAdminAlert("已删除「" + (row.name || "匿名访客") + "」的留言（" + formatNow() + "）。", "success");
+            toast("留言已彻底删除");
+          } catch (err) {
+            if (err && err.status === 401) {
+              logout(true);
+              $("loginError").textContent = "登录已失效，请重新登录。";
+              $("loginError").classList.remove("hidden");
+              return;
+            }
+            showGbAdminAlert("删除失败：" + ((err && err.message) || "请稍后重试"), "error");
+            btn.disabled = false;
+          }
+          return;
+        }
+        if (action === "hide" || action === "show") {
+          var nextHidden = action === "hide";
+          btn.disabled = true;
+          try {
+            await gbAdminRequest("/rest/v1/guestbook?id=eq." + encodeURIComponent(id), "PATCH", { hidden: nextHidden });
+            row.hidden = nextHidden;
+            renderGuestbookAdmin();
+            showGbAdminAlert(nextHidden ? "已隐藏「" + (row.name || "匿名访客") + "」的留言，前台不再展示，随时可以恢复公开。" : "已恢复公开「" + (row.name || "匿名访客") + "」的留言。", "success");
+            toast(nextHidden ? "留言已隐藏，前台不再显示" : "留言已恢复公开");
+          } catch (err) {
+            if (err && err.status === 401) {
+              logout(true);
+              $("loginError").textContent = "登录已失效，请重新登录。";
+              $("loginError").classList.remove("hidden");
+              return;
+            }
+            showGbAdminAlert((nextHidden ? "隐藏" : "恢复") + "失败：" + ((err && err.message) || "请稍后重试"), "error");
+            btn.disabled = false;
+          }
+        }
+      });
+
+      /* ===== Moments management ===== */
+      function showMomentsAdminAlert(message, type) {
+        var el = $("momentsAdminAlert");
+        el.textContent = message;
+        el.classList.remove("hidden", "success");
+        if (type === "success") el.classList.add("success");
+      }
+      function hideMomentsAdminAlert() { $("momentsAdminAlert").classList.add("hidden"); }
+
+      function setMomentStatus(message, type) {
+        var el = $("momentStatus");
+        if (!el) return;
+        el.textContent = message || "";
+        el.className = "moment-status" + (type ? " " + type : "");
+      }
+
+      function formatBytes(bytes) {
+        var n = Number(bytes) || 0;
+        if (n < 1024) return n + " B";
+        if (n < 1024 * 1024) return (n / 1024).toFixed(1) + " KB";
+        return (n / 1024 / 1024).toFixed(1) + " MB";
+      }
+
+      function pad2(n) { return (n < 10 ? "0" : "") + n; }
+      function randomToken() { return Math.random().toString(36).slice(2, 10); }
+
+      function normalizedImageType(file) {
+        var t = String(file.type || "").toLowerCase();
+        if (/^image\/(jpeg|png|webp|gif)$/.test(t)) return t === "image/jpg" ? "image/jpeg" : t;
+        var n = String(file.name || "").toLowerCase();
+        if (/\.jpe?g$/.test(n)) return "image/jpeg";
+        if (/\.png$/.test(n)) return "image/png";
+        if (/\.webp$/.test(n)) return "image/webp";
+        if (/\.gif$/.test(n)) return "image/gif";
+        return "";
+      }
+
+      function normalizedVideoType(file) {
+        var t = String(file.type || "").toLowerCase();
+        if (t === "video/mp4" || t === "video/webm" || t === "video/quicktime") return t;
+        var n = String(file.name || "").toLowerCase();
+        if (/\.mp4$/.test(n) || /\.m4v$/.test(n)) return "video/mp4";
+        if (/\.webm$/.test(n)) return "video/webm";
+        if (/\.mov$/.test(n)) return "video/quicktime";
+        return "";
+      }
+
+      function extForType(type) {
+        var map = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif", "video/mp4": "mp4", "video/webm": "webm", "video/quicktime": "mov" };
+        return map[type] || "bin";
+      }
+
+      function withFileType(file, type) {
+        if (file.type === type) return file;
+        try { return new File([file], file.name || ("upload." + extForType(type)), { type: type }); }
+        catch (e) {
+          try { file.type = type; } catch (e2) {}
+          return file;
+        }
+      }
+
+      function compressMomentImage(file) {
+        return new Promise(function (resolve) {
+          var type = normalizedImageType(file) || "image/jpeg";
+          var source = withFileType(file, type);
+          if (type === "image/gif") { resolve(source); return; }
+          var url = URL.createObjectURL(source);
+          var img = new Image();
+          img.onload = function () {
+            try {
+              var w = img.naturalWidth || img.width;
+              var h = img.naturalHeight || img.height;
+              if (!w || !h) { URL.revokeObjectURL(url); resolve(source); return; }
+              var maxEdge = 1920;
+              var scale = Math.min(1, maxEdge / Math.max(w, h));
+              var cw = Math.max(1, Math.round(w * scale));
+              var ch = Math.max(1, Math.round(h * scale));
+              var canvas = document.createElement("canvas");
+              canvas.width = cw; canvas.height = ch;
+              var ctx = canvas.getContext("2d");
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(0, 0, cw, ch);
+              ctx.drawImage(img, 0, 0, cw, ch);
+              URL.revokeObjectURL(url);
+              canvas.toBlob(function (blob) {
+                if (blob && blob.size > 0) {
+                  var name = String(file.name || "image").replace(/\.[^.]+$/, "") + ".jpg";
+                  try { resolve(new File([blob], name, { type: "image/jpeg" })); }
+                  catch (e) { resolve(blob); }
+                } else {
+                  resolve(source);
+                }
+              }, "image/jpeg", 0.86);
+            } catch (e) {
+              try { URL.revokeObjectURL(url); } catch (e2) {}
+              resolve(source);
+            }
+          };
+          img.onerror = function () {
+            try { URL.revokeObjectURL(url); } catch (e) {}
+            resolve(source);
+          };
+          img.src = url;
+        });
+      }
+
+      function blobType(blob) {
+        return (blob && blob.type) || "application/octet-stream";
+      }
+
+      function uploadStorageOnce(bucket, path, blob, onProgress) {
+        return ensureToken().then(function (token) {
+          return new Promise(function (resolve, reject) {
+            var xhr = new XMLHttpRequest();
+            var url = CONFIG.url + "/storage/v1/object/" + bucket + "/" + path.split("/").map(encodeURIComponent).join("/");
+            xhr.open("POST", url, true);
+            xhr.setRequestHeader("apikey", CONFIG.key);
+            xhr.setRequestHeader("Authorization", "Bearer " + token);
+            xhr.setRequestHeader("Content-Type", blobType(blob));
+            xhr.setRequestHeader("x-upsert", "false");
+            xhr.upload.onprogress = function (e) {
+              if (e.lengthComputable && typeof onProgress === "function") onProgress(e.loaded / e.total);
+            };
+            xhr.onload = function () {
+              if (xhr.status >= 200 && xhr.status < 300) { resolve(xhr.responseText || ""); return; }
+              var data = {};
+              try { data = JSON.parse(xhr.responseText || "{}"); } catch (e) {}
+              var msg = data.message || data.error || data.error_description || data.msg || "";
+              if (xhr.status === 413 || /too large|maximum allowed size|exceeded/i.test(msg)) msg = "文件超过大小限制";
+              else if (xhr.status === 415 || /mime type/i.test(msg)) msg = "文件格式不支持";
+              else if (!msg) msg = "上传失败（" + xhr.status + "）";
+              var err = new Error(msg);
+              err.status = xhr.status;
+              reject(err);
+            };
+            xhr.onerror = function () { reject(new Error("网络异常，上传失败")); };
+            xhr.onabort = function () { reject(new Error("上传已取消")); };
+            xhr.send(blob);
+          });
+        });
+      }
+
+      async function uploadStorageObject(bucket, path, blob, onProgress) {
+        try {
+          return await uploadStorageOnce(bucket, path, blob, onProgress);
+        } catch (err) {
+          if (err && err.status === 401) {
+            await refreshToken();
+            return await uploadStorageOnce(bucket, path, blob, onProgress);
+          }
+          throw err;
+        }
+      }
+
+      function uploadMomentObject(path, blob, onProgress) {
+        return uploadStorageObject("moments", path, blob, onProgress);
+      }
+
+      function momentPathFromUrl(url) {
+        var marker = "/storage/v1/object/public/moments/";
+        var s = String(url || "");
+        var idx = s.indexOf(marker);
+        if (idx < 0) return "";
+        var raw = s.slice(idx + marker.length).split("?")[0];
+        try { return decodeURIComponent(raw); } catch (e) { return raw; }
+      }
+
+      async function deleteStoragePaths(bucket, paths) {
+        paths = (paths || []).filter(Boolean);
+        if (!paths.length) return true;
+        var token = await ensureToken();
+        var call = function (tk) {
+          return fetch(CONFIG.url + "/storage/v1/object/" + bucket, {
+            method: "DELETE",
+            headers: {
+              "apikey": CONFIG.key,
+              "Authorization": "Bearer " + tk,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ prefixes: paths })
+          });
+        };
+        var res = await call(token);
+        if (res.status === 401) {
+          await refreshToken();
+          res = await call(state.session.access_token);
+        }
+        return res.ok;
+      }
+
+      function deleteMomentPaths(paths) {
+        return deleteStoragePaths("moments", paths);
+      }
+
+      function musicPathFromUrl(url) {
+        var marker = "/storage/v1/object/public/music/";
+        var s = String(url || "");
+        var idx = s.indexOf(marker);
+        if (idx < 0) return "";
+        var raw = s.slice(idx + marker.length).split("?")[0];
+        try { return decodeURIComponent(raw); } catch (e) { return raw; }
+      }
+
+      function updateMomentTextCount() {
+        var el = $("momentText");
+        var counter = $("momentTextCount");
+        if (!el || !counter) return;
+        counter.textContent = Array.from(el.value || "").length + "/2000";
+      }
+
+      function renderMomentPreviews() {
+        var box = $("momentPreviews");
+        if (!box) return;
+        var html = "";
+        state.momentImages.forEach(function (item, i) {
+          html += '<div class="moment-preview"><img src="' + item.previewUrl + '" alt="待发布图片 ' + (i + 1) + '">' +
+            '<button type="button" class="moment-remove" data-remove-image="' + i + '" aria-label="移除图片 ' + (i + 1) + '">✕</button></div>';
+        });
+        if (state.momentVideo) {
+          html += '<div class="moment-preview is-video"><video src="' + state.momentVideo.previewUrl + '" muted playsinline preload="metadata"></video>' +
+            '<div class="moment-video-badge"><span>▶</span></div>' +
+            '<span class="moment-tag">视频 · ' + formatBytes(state.momentVideo.file.size) + '</span>' +
+            '<button type="button" class="moment-remove" data-remove-video="1" aria-label="移除视频">✕</button></div>';
+        }
+        box.innerHTML = html;
+        $("momentImageHint").textContent = state.momentImages.length + "/9";
+        $("momentVideoHint").textContent = state.momentVideo ? formatBytes(state.momentVideo.file.size) : "最多 1 个";
+        $("momentPickImageBtn").disabled = state.momentPublishing || state.momentImages.length >= 9;
+        $("momentPickVideoBtn").disabled = state.momentPublishing || !!state.momentVideo;
+        $("momentPublishBtn").disabled = state.momentPublishing;
+        $("momentPickImageBtn").classList.toggle("is-disabled", $("momentPickImageBtn").disabled);
+        $("momentPickVideoBtn").classList.toggle("is-disabled", $("momentPickVideoBtn").disabled);
+      }
+
+      function resetMomentComposer() {
+        state.momentImages.forEach(function (item) { try { URL.revokeObjectURL(item.previewUrl); } catch (e) {} });
+        if (state.momentVideo) { try { URL.revokeObjectURL(state.momentVideo.previewUrl); } catch (e) {} }
+        state.momentImages = [];
+        state.momentVideo = null;
+        $("momentText").value = "";
+        $("momentImageInput").value = "";
+        $("momentVideoInput").value = "";
+        updateMomentTextCount();
+        renderMomentPreviews();
+        hideMomentProgress();
+      }
+
+      function setMomentProgress(percent) {
+        var wrap = $("momentProgress");
+        var fill = $("momentProgressFill");
+        var text = $("momentProgressText");
+        var p = Math.max(0, Math.min(100, Math.round(Number(percent) || 0)));
+        wrap.classList.remove("hidden");
+        fill.style.width = p + "%";
+        text.textContent = p + "%";
+      }
+
+      function hideMomentProgress() {
+        var wrap = $("momentProgress");
+        if (!wrap) return;
+        wrap.classList.add("hidden");
+        $("momentProgressFill").style.width = "0%";
+        $("momentProgressText").textContent = "0%";
+      }
+
+      function setMomentPublishing(busy) {
+        state.momentPublishing = !!busy;
+        $("momentPublishBtn").disabled = !!busy;
+        $("momentPublishBtn").textContent = busy ? "发布中..." : "发布朋友圈";
+        $("momentText").disabled = !!busy;
+        $("momentImageInput").disabled = !!busy;
+        $("momentVideoInput").disabled = !!busy;
+        renderMomentPreviews();
+      }
+
+      function handleMomentImagesPicked(fileList) {
+        if (state.momentPublishing) return;
+        var files = Array.prototype.slice.call(fileList || []);
+        if (!files.length) return;
+        var room = 9 - state.momentImages.length;
+        var added = 0, badType = 0, tooBig = 0, overflow = 0;
+        files.forEach(function (file) {
+          if (added >= room) { overflow++; return; }
+          var type = normalizedImageType(file);
+          if (!type) { badType++; return; }
+          if (file.size > 25 * 1024 * 1024) { tooBig++; return; }
+          var viewFile = withFileType(file, type);
+          state.momentImages.push({ file: viewFile, previewUrl: URL.createObjectURL(viewFile) });
+          added++;
+        });
+        renderMomentPreviews();
+        if (added) setMomentStatus("已选择 " + added + " 张图片" + (overflow || badType || tooBig ? "，其余文件未添加。" : "，可以继续添加或直接发布。"), overflow || badType || tooBig ? "error" : "");
+        else if (overflow) setMomentStatus("图片最多 9 张，请先移除几张再添加。", "error");
+        else if (tooBig) setMomentStatus("有图片超过 25MB，请压缩后再添加。", "error");
+        else if (badType) setMomentStatus("只支持 JPG、PNG、WebP、GIF 图片。", "error");
+      }
+
+      function handleMomentVideoPicked(fileList) {
+        if (state.momentPublishing) return;
+        var file = fileList && fileList[0];
+        if (!file) return;
+        var type = normalizedVideoType(file);
+        if (!type) { setMomentStatus("只支持 MP4、WebM、MOV 视频；建议优先使用 MP4。", "error"); return; }
+        if (file.size > 50 * 1024 * 1024) { setMomentStatus("这个视频有 " + formatBytes(file.size) + "，超过 50MB 上限，请压缩后再上传。", "error"); return; }
+        if (state.momentVideo) {
+          try { URL.revokeObjectURL(state.momentVideo.previewUrl); } catch (e) {}
+          state.momentVideo = null;
+        }
+        var viewFile = withFileType(file, type);
+        state.momentVideo = { file: viewFile, previewUrl: URL.createObjectURL(viewFile) };
+        renderMomentPreviews();
+        setMomentStatus(type === "video/mp4" ? "已选择视频，可以和文字或图片一起发布。" : "已选择视频（不是 MP4 格式，部分手机或浏览器可能无法播放）。", type === "video/mp4" ? "" : "error");
+      }
+
+      async function publishMoment() {
+        if (!state.session || state.momentPublishing) return;
+        var text = String($("momentText").value || "").replace(/\r\n/g, "\n").trim();
+        if (Array.from(text).length > 2000) { setMomentStatus("文字最多 2000 字，请稍微精简一下。", "error"); return; }
+        if (!text && !state.momentImages.length && !state.momentVideo) {
+          setMomentStatus("写点文字，或者先添加一张图片 / 一个视频再发布吧。", "error");
+          return;
+        }
+        state.momentPublishing = true;
+        setMomentPublishing(true);
+        setMomentStatus("正在准备上传…", "");
+        setMomentProgress(0);
+        var uploadedPaths = [];
+        try {
+          var prepared = [];
+          for (var i = 0; i < state.momentImages.length; i++) {
+            setMomentStatus("正在处理第 " + (i + 1) + " 张图片…", "");
+            var blob = await compressMomentImage(state.momentImages[i].file);
+            prepared.push({ kind: "image", blob: blob });
+          }
+          if (state.momentVideo) {
+            setMomentStatus("正在准备视频…", "");
+            prepared.push({ kind: "video", blob: state.momentVideo.file });
+          }
+          var totalBytes = 0;
+          prepared.forEach(function (item) { totalBytes += Math.max(1, item.blob.size); });
+          var sentBytes = 0;
+          var imageUrls = [];
+          var videoUrl = null;
+          for (var k = 0; k < prepared.length; k++) {
+            var item = prepared[k];
+            var size = Math.max(1, item.blob.size);
+            var type = blobType(item.blob);
+            var ext = extForType(type);
+            if (!ext || ext === "bin") ext = item.kind === "video" ? "mp4" : "jpg";
+            var now = new Date();
+            var path = now.getFullYear() + "/" + pad2(now.getMonth() + 1) + "/" + Date.now().toString(36) + "-" + randomToken() + "." + ext;
+            setMomentStatus(item.kind === "image" ? ("正在上传第 " + (k + 1) + " 张图片…") : "正在上传视频…", "");
+            await uploadMomentObject(path, item.blob, function (frac) {
+              setMomentProgress(((sentBytes + Math.max(0, Math.min(1, frac)) * size) / totalBytes) * 100);
+            });
+            sentBytes += size;
+            uploadedPaths.push(path);
+            setMomentProgress((sentBytes / totalBytes) * 100);
+            var publicUrl = CONFIG.url + "/storage/v1/object/public/moments/" + path;
+            if (item.kind === "image") imageUrls.push(publicUrl);
+            else videoUrl = publicUrl;
+          }
+          setMomentStatus("正在发布朋友圈…", "");
+          await gbAdminRequest("/rest/v1/moments", "POST", {
+            content: text,
+            images: imageUrls,
+            video_url: videoUrl || null
+          });
+          setMomentProgress(100);
+          state.momentPublishing = false;
+          setMomentPublishing(false);
+          resetMomentComposer();
+          setMomentStatus("发布成功！访客现在打开前台「关于我 → 朋友圈」就能看到了。", "ok");
+          showMomentsAdminAlert("已发布一条新朋友圈（" + formatNow() + "），前台「关于我 → 朋友圈」会排在最前面。", "success");
+          toast("朋友圈已发布");
+          await loadMomentsAdmin();
+        } catch (err) {
+          if (err && err.status === 401) {
+            state.momentPublishing = false;
+            resetMomentComposer();
+            logout(true);
+            $("loginError").textContent = "登录已失效，请重新登录。";
+            $("loginError").classList.remove("hidden");
+            return;
+          }
+          try { await deleteMomentPaths(uploadedPaths); } catch (e2) {}
+          state.momentPublishing = false;
+          setMomentPublishing(false);
+          hideMomentProgress();
+          setMomentStatus("发布失败：" + ((err && err.message) || "请稍后重试") + "。已保留你写的内容和选择的文件，可以再试一次。", "error");
+          showMomentsAdminAlert("发布失败：" + ((err && err.message) || "请稍后重试"), "error");
+        }
+      }
+
+      function renderMomentsAdmin() {
+        var rows = state.momentsRows || [];
+        var hiddenCount = rows.filter(function (r) { return !!r.hidden; }).length;
+        var publicCount = rows.length - hiddenCount;
+        $("momentsAdminCount").textContent = "共 " + rows.length + " 条 · 公开 " + publicCount + " · 隐藏 " + hiddenCount + " · 刷新于 " + formatNow();
+        var box = $("momentsAdminList");
+        if (!rows.length) {
+          box.innerHTML = '<div class="list-empty">还没有发布过朋友圈，在上面写下第一条吧。</div>';
+          return;
+        }
+        box.innerHTML = rows.map(function (row) {
+          var hidden = !!row.hidden;
+          var id = escapeHtml(row.id || "");
+          var text = String(row.content || "");
+          var images = [];
+          if (Array.isArray(row.images)) images = row.images.filter(Boolean);
+          else if (typeof row.images === "string") { try { images = JSON.parse(row.images) || []; } catch (e) { images = []; } }
+          var video = row.video_url || "";
+          var media = "";
+          if (images.length) {
+            media += images.map(function (url) {
+              return '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer" title="新窗口打开图片"><img src="' + escapeHtml(url) + '" loading="lazy" alt="朋友圈图片"></a>';
+            }).join("");
+          }
+          if (video) {
+            media += '<video src="' + escapeHtml(video) + '" controls muted playsinline preload="metadata" title="朋友圈视频"></video>';
+          }
+          return '<article class="moment-admin-item' + (hidden ? " is-hidden" : "") + '">' +
+            '<div class="moment-admin-main">' +
+              '<div class="moment-admin-meta">' +
+                '<strong>朋友圈动态</strong>' +
+                '<time>' + escapeHtml(formatTime(row.created_at)) + '</time>' +
+                (hidden ? '<span class="badge hidden-tag">已隐藏 · 前台不显示</span>' : '<span class="badge public-tag">已公开</span>') +
+                (images.length ? '<span class="badge">图片 ' + images.length + ' 张</span>' : "") +
+                (video ? '<span class="badge">视频 1 个</span>' : "") +
+              '</div>' +
+              (text ? '<p class="moment-admin-text">' + escapeHtml(text) + '</p>' : '<p class="moment-admin-text is-empty">（没有配文字）</p>') +
+              (media ? '<div class="moment-admin-media">' + media + '</div>' : "") +
+            '</div>' +
+            '<div class="moment-admin-actions">' +
+              '<button type="button" class="btn btn-sm ' + (hidden ? "btn-primary" : "btn-warn") + '" data-moment-action="' + (hidden ? "show" : "hide") + '" data-id="' + id + '">' + (hidden ? "恢复公开" : "隐藏") + '</button>' +
+              '<button type="button" class="btn btn-danger btn-sm" data-moment-action="delete" data-id="' + id + '">删除</button>' +
+            '</div>' +
+          '</article>';
+        }).join("");
+      }
+
+      async function loadMomentsAdmin() {
+        if (!state.session || state.momentsLoading) return;
+        state.momentsLoading = true;
+        var btn = $("momentsAdminRefreshBtn");
+        if (btn) { btn.disabled = true; btn.textContent = "刷新中..."; }
+        try {
+          var rows = await gbAdminRequest("/rest/v1/moments?select=id,content,images,video_url,hidden,created_at&order=created_at.desc&limit=200", "GET");
+          state.momentsRows = Array.isArray(rows) ? rows : [];
+          renderMomentsAdmin();
+          hideMomentsAdminAlert();
+        } catch (err) {
+          if (err && err.status === 401) {
+            logout(true);
+            $("loginError").textContent = "登录已失效，请重新登录。";
+            $("loginError").classList.remove("hidden");
+            return;
+          }
+          $("momentsAdminList").innerHTML = '<div class="list-empty">加载朋友圈失败：' + escapeHtml((err && err.message) || "请稍后重试") + '</div>';
+          showMomentsAdminAlert("加载朋友圈失败：" + ((err && err.message) || "请稍后重试"), "error");
+        } finally {
+          state.momentsLoading = false;
+          if (btn) { btn.disabled = false; btn.textContent = "刷新动态"; }
+        }
+      }
+
+      function openMomentsAdmin() {
+        if (!state.session) return;
+        if (state.editorOpen) closeContentEditor();
+        if (state.guestbookOpen) closeGuestbookAdmin();
+        if (state.musicOpen) closeMusicAdmin();
+        state.momentsOpen = true;
+        $("dashMain").classList.add("hidden");
+        $("momentsAdmin").classList.remove("hidden");
+        $("momentsBtnLabel").textContent = "返回数据";
+        hideMomentsAdminAlert();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        renderMomentPreviews();
+        updateMomentTextCount();
+        if (!state.momentsRows.length) $("momentsAdminList").innerHTML = '<div class="list-empty">正在加载朋友圈…</div>';
+        loadMomentsAdmin();
+      }
+
+      function closeMomentsAdmin() {
+        state.momentsOpen = false;
+        $("momentsAdmin").classList.add("hidden");
+        $("dashMain").classList.remove("hidden");
+        $("momentsBtnLabel").textContent = "朋友圈";
+      }
+
+      function toggleMomentsAdmin() {
+        if (state.momentsOpen) closeMomentsAdmin();
+        else openMomentsAdmin();
+      }
+
+      $("momentsBtn").addEventListener("click", toggleMomentsAdmin);
+      $("momentsAdminBackBtn").addEventListener("click", closeMomentsAdmin);
+      $("momentsAdminRefreshBtn").addEventListener("click", function () { loadMomentsAdmin(); });
+      $("momentText").addEventListener("input", function () {
+        if (Array.from(this.value || "").length > 2000) this.value = Array.from(this.value).slice(0, 2000).join("");
+        updateMomentTextCount();
+      });
+      $("momentPickImageBtn").addEventListener("click", function () {
+        if (!state.momentPublishing) $("momentImageInput").click();
+      });
+      $("momentPickVideoBtn").addEventListener("click", function () {
+        if (!state.momentPublishing) $("momentVideoInput").click();
+      });
+      $("momentImageInput").addEventListener("change", function () {
+        handleMomentImagesPicked(this.files);
+        this.value = "";
+      });
+      $("momentVideoInput").addEventListener("change", function () {
+        handleMomentVideoPicked(this.files);
+        this.value = "";
+      });
+      $("momentPreviews").addEventListener("click", function (e) {
+        if (state.momentPublishing) return;
+        var btn = e.target.closest ? e.target.closest("button[data-remove-image],button[data-remove-video]") : null;
+        if (!btn) return;
+        if (btn.hasAttribute("data-remove-image")) {
+          var idx = Number(btn.getAttribute("data-remove-image"));
+          if (!isNaN(idx) && state.momentImages[idx]) {
+            try { URL.revokeObjectURL(state.momentImages[idx].previewUrl); } catch (e2) {}
+            state.momentImages.splice(idx, 1);
+            renderMomentPreviews();
+            setMomentStatus("已移除这张图片。", "");
+          }
+        } else if (btn.hasAttribute("data-remove-video") && state.momentVideo) {
+          try { URL.revokeObjectURL(state.momentVideo.previewUrl); } catch (e3) {}
+          state.momentVideo = null;
+          renderMomentPreviews();
+          setMomentStatus("已移除视频。", "");
+        }
+      });
+      $("momentPublishBtn").addEventListener("click", publishMoment);
+
+      $("momentsAdminList").addEventListener("click", async function (e) {
+        var btn = e.target.closest ? e.target.closest("button[data-moment-action]") : null;
+        if (!btn || !state.session) return;
+        var action = btn.getAttribute("data-moment-action");
+        var id = btn.getAttribute("data-id");
+        var row = state.momentsRows.filter(function (r) { return String(r.id) === String(id); })[0];
+        if (!row) return;
+        if (action === "hide" || action === "show") {
+          var nextHidden = action === "hide";
+          btn.disabled = true;
+          try {
+            await gbAdminRequest("/rest/v1/moments?id=eq." + encodeURIComponent(id), "PATCH", { hidden: nextHidden });
+            row.hidden = nextHidden;
+            renderMomentsAdmin();
+            showMomentsAdminAlert(nextHidden ? "已隐藏这条朋友圈，前台「关于我 → 朋友圈」不再展示，随时可以恢复公开。" : "已恢复公开这条朋友圈，前台会重新展示。", "success");
+            toast(nextHidden ? "朋友圈已隐藏" : "朋友圈已恢复公开");
+          } catch (err) {
+            if (err && err.status === 401) { logout(true); $("loginError").textContent = "登录已失效，请重新登录。"; $("loginError").classList.remove("hidden"); return; }
+            showMomentsAdminAlert((nextHidden ? "隐藏" : "恢复公开") + "失败：" + ((err && err.message) || "请稍后重试"), "error");
+            btn.disabled = false;
+          }
+          return;
+        }
+        if (action === "delete") {
+          var preview = String(row.content || "").trim().slice(0, 36) || "（没有文字的朋友圈）";
+          if (!window.confirm("确定要彻底删除这条朋友圈吗？\n\n" + preview + "\n\n图片和视频也会一起删除，删除后无法恢复。")) return;
+          btn.disabled = true;
+          try {
+            await gbAdminRequest("/rest/v1/moments?id=eq." + encodeURIComponent(id), "DELETE");
+            var paths = [];
+            var images = [];
+            if (Array.isArray(row.images)) images = row.images;
+            else if (typeof row.images === "string") { try { images = JSON.parse(row.images) || []; } catch (e2) { images = []; } }
+            images.forEach(function (url) { var p = momentPathFromUrl(url); if (p) paths.push(p); });
+            if (row.video_url) { var vp = momentPathFromUrl(row.video_url); if (vp) paths.push(vp); }
+            var cleaned = true;
+            try { cleaned = await deleteMomentPaths(paths); } catch (e3) { cleaned = false; }
+            state.momentsRows = state.momentsRows.filter(function (r) { return String(r.id) !== String(id); });
+            renderMomentsAdmin();
+            showMomentsAdminAlert(cleaned ? "已删除这条朋友圈和它的图片 / 视频。" : "朋友圈已删除，但部分媒体文件清理失败，可以稍后在存储桶手动删除。", cleaned ? "success" : "error");
+            toast("朋友圈已彻底删除");
+          } catch (err) {
+            if (err && err.status === 401) { logout(true); $("loginError").textContent = "登录已失效，请重新登录。"; $("loginError").classList.remove("hidden"); return; }
+            showMomentsAdminAlert("删除失败：" + ((err && err.message) || "请稍后重试"), "error");
+            btn.disabled = false;
+          }
+        }
+      });
+
+      /* ===== Background music ===== */
+      function showMusicAdminAlert(message, type) {
+        var el = $("musicAdminAlert");
+        el.textContent = message;
+        el.classList.remove("hidden", "success");
+        if (type === "success") el.classList.add("success");
+      }
+      function hideMusicAdminAlert() { $("musicAdminAlert").classList.add("hidden"); }
+
+      function setMusicStatus(message, type) {
+        var el = $("musicStatus");
+        if (!el) return;
+        el.textContent = message || "";
+        el.className = "moment-status" + (type ? " " + type : "");
+      }
+
+      function normalizeMusicType(file) {
+        var t = String(file && file.type || "").toLowerCase();
+        var map = {
+          "audio/mpeg": "audio/mpeg", "audio/mp3": "audio/mpeg",
+          "audio/mp4": "audio/mp4", "audio/x-m4a": "audio/mp4", "audio/m4a": "audio/mp4",
+          "audio/aac": "audio/aac", "audio/ogg": "audio/ogg",
+          "audio/wav": "audio/wav", "audio/x-wav": "audio/wav", "audio/wave": "audio/wav",
+          "audio/webm": "audio/webm", "audio/flac": "audio/flac", "audio/x-flac": "audio/flac"
+        };
+        if (t && map[t]) return map[t];
+        var n = String(file && file.name || "").toLowerCase();
+        if (/\.mp3$/.test(n)) return "audio/mpeg";
+        if (/\.m4a$/.test(n)) return "audio/mp4";
+        if (/\.aac$/.test(n)) return "audio/aac";
+        if (/\.ogg$/.test(n)) return "audio/ogg";
+        if (/\.wav$/.test(n)) return "audio/wav";
+        if (/\.webm$/.test(n)) return "audio/webm";
+        if (/\.flac$/.test(n)) return "audio/flac";
+        return "";
+      }
+
+      function musicExtForFile(file, type) {
+        var byType = { "audio/mpeg": "mp3", "audio/mp4": "m4a", "audio/aac": "aac", "audio/ogg": "ogg", "audio/wav": "wav", "audio/webm": "webm", "audio/flac": "flac" };
+        var ext = (String(file && file.name || "").toLowerCase().match(/\.(mp3|m4a|aac|ogg|wav|webm|flac)$/) || [])[1];
+        return ext || byType[type] || "mp3";
+      }
+
+      function setMusicProgress(percent) {
+        var wrap = $("musicProgress");
+        var fill = $("musicProgressFill");
+        var text = $("musicProgressText");
+        var p = Math.max(0, Math.min(100, Math.round(Number(percent) || 0)));
+        wrap.classList.remove("hidden");
+        fill.style.width = p + "%";
+        text.textContent = p + "%";
+      }
+
+      function hideMusicProgress() {
+        var wrap = $("musicProgress");
+        if (!wrap) return;
+        wrap.classList.add("hidden");
+        $("musicProgressFill").style.width = "0%";
+        $("musicProgressText").textContent = "0%";
+      }
+
+      function setMusicUploading(busy) {
+        state.musicUploading = !!busy;
+        $("musicPickBtn").disabled = !!busy;
+        $("musicUploadBtn").disabled = !!busy || !state.musicFiles.length;
+        $("musicUploadBtn").textContent = busy ? "上传中..." : "上传并加入歌单";
+        $("musicPickBtn").classList.toggle("is-disabled", !!busy);
+        $("musicFileInput").disabled = !!busy;
+      }
+
+      function renderMusicPicked() {
+        var list = state.musicFiles || [];
+        var hint = $("musicFileHint");
+        var box = $("musicSelectedList");
+        var totalBytes = list.reduce(function (n, item) { return n + ((item.file && item.file.size) || 0); }, 0);
+        if (hint) hint.textContent = list.length ? ("已选 " + list.length + " 首 · " + formatBytes(totalBytes)) : "未选择";
+        if (box) {
+          if (!list.length) { box.hidden = true; box.innerHTML = ""; }
+          else {
+            box.hidden = false;
+            box.innerHTML = list.map(function (item) {
+              var name = escapeHtml((item.file && item.file.name) || "音乐文件");
+              return '<div class="music-selected-item"><span>' + name + '</span><span>' + escapeHtml(formatBytes((item.file && item.file.size) || 0)) + '</span></div>';
+            }).join("");
+          }
+        }
+        if ($("musicUploadBtn")) $("musicUploadBtn").disabled = state.musicUploading || !list.length;
+      }
+
+      function resetMusicForm() {
+        state.musicFiles = [];
+        $("musicFileInput").value = "";
+        renderMusicPicked();
+        hideMusicProgress();
+        setMusicUploading(false);
+      }
+
+      function renderMusicList() {
+        var box = $("musicCurrentBox");
+        var tag = $("musicStatusTag");
+        if (!box) return;
+        var rows = Array.isArray(state.musicRows) ? state.musicRows : [];
+        var enabledCount = rows.filter(function (r) { return r && r.enabled !== false; }).length;
+        if (!rows.length) {
+          if (tag) tag.textContent = "暂无歌曲";
+          box.innerHTML = '<div class="list-empty">歌单里还没有歌曲。上传一首或多首音乐后，访客打开网站就会随机播放。</div>';
+          return;
+        }
+        if (tag) tag.textContent = "共 " + rows.length + " 首 · 启用 " + enabledCount + " 首";
+        var html = '<div class="music-track-list">';
+        rows.forEach(function (row) {
+          var enabled = row.enabled !== false;
+          var title = escapeHtml(row.title || "背景音乐");
+          var meta = [];
+          if (row.file_name) meta.push(row.file_name);
+          if (row.file_size) meta.push(formatBytes(row.file_size));
+          if (row.created_at) meta.push("添加于 " + formatTime(row.created_at));
+          html += '<div class="music-track-card' + (enabled ? "" : " is-disabled") + '" data-music-id="' + escapeHtml(row.id) + '">' +
+            '<div class="music-track-head">' +
+              '<div class="music-current-art" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18.5a2.5 2.5 0 1 1-2-2.45V6.2l10-2.2v10.3a2.5 2.5 0 1 1-2-2.45V7.2L9 8.5z"/></svg></div>' +
+              '<div class="music-current-info"><strong>' + title + '</strong>' +
+                '<span>' + escapeHtml(meta.join(" · ") || "背景音乐") + '</span>' +
+                '<div style="margin-top:6px;"><span class="badge ' + (enabled ? "music-ok-tag" : "disabled-tag") + '">' + (enabled ? "已启用 · 随机歌单曲目" : "已停用 · 不会播放") + '</span></div>' +
+              '</div>' +
+              '<div class="music-current-actions">' +
+                '<button type="button" class="btn btn-sm ' + (enabled ? "btn-warn" : "btn-primary") + '" data-music-action="' + (enabled ? "disable" : "enable") + '">' + (enabled ? "停用" : "启用") + '</button>' +
+                '<button type="button" class="btn btn-danger btn-sm" data-music-action="delete">删除</button>' +
+              '</div>' +
+            '</div>' +
+            '<audio class="music-preview" controls preload="none" src="' + escapeHtml(row.url || "") + '"></audio>' +
+          '</div>';
+        });
+        html += '</div>';
+        box.innerHTML = html;
+      }
+
+      async function loadMusicAdmin() {
+        if (!state.session || state.musicLoading) return;
+        state.musicLoading = true;
+        var btn = $("musicAdminRefreshBtn");
+        if (btn) { btn.disabled = true; btn.textContent = "刷新中..."; }
+        try {
+          var rows = await gbAdminRequest("/rest/v1/music_tracks?select=id,title,url,file_path,file_name,file_size,enabled,created_at&order=created_at.desc&limit=200", "GET");
+          state.musicRows = Array.isArray(rows) ? rows : [];
+          renderMusicList();
+          hideMusicAdminAlert();
+        } catch (err) {
+          if (err && err.status === 401) {
+            logout(true);
+            $("loginError").textContent = "登录已失效，请重新登录。";
+            $("loginError").classList.remove("hidden");
+            return;
+          }
+          $("musicCurrentBox").innerHTML = '<div class="list-empty">加载歌单失败：' + escapeHtml((err && err.message) || "请稍后重试") + '，可以点击右上角「刷新歌单」重试。</div>';
+          if ($("musicStatusTag")) $("musicStatusTag").textContent = "加载失败";
+          showMusicAdminAlert("加载歌单失败：" + ((err && err.message) || "请稍后重试"), "error");
+        } finally {
+          state.musicLoading = false;
+          if (btn) { btn.disabled = false; btn.textContent = "刷新歌单"; }
+        }
+      }
+
+      function handleMusicFilePicked(fileList) {
+        if (state.musicUploading) return;
+        var files = Array.prototype.slice.call(fileList || []);
+        $("musicFileInput").value = "";
+        if (!files.length) return;
+        var accepted = [];
+        var rejected = [];
+        files.forEach(function (file) {
+          var name = (file && file.name) || "音乐文件";
+          var type = normalizeMusicType(file);
+          if (!type) { rejected.push(name + "（格式不支持）"); return; }
+          if (!file.size) { rejected.push(name + "（空文件）"); return; }
+          if (file.size > 30 * 1024 * 1024) { rejected.push(name + "（超过 30MB）"); return; }
+          accepted.push({ file: withFileType(file, type), type: type });
+        });
+        state.musicFiles = accepted;
+        renderMusicPicked();
+        hideMusicProgress();
+        if (!accepted.length) {
+          setMusicStatus("没有可上传的音频：只支持 MP3、M4A、AAC、OGG、WAV、FLAC，单个文件不超过 30MB。", "error");
+          return;
+        }
+        var msg = "已选择 " + accepted.length + " 首歌曲，点击「上传并加入歌单」后会依次上传并加入随机歌单。";
+        if (rejected.length) msg += " 已跳过 " + rejected.length + " 个：" + rejected.slice(0, 3).join("、") + (rejected.length > 3 ? " 等" : "");
+        setMusicStatus(msg, rejected.length ? "error" : "");
+      }
+
+      async function insertMusicTrack(row) {
+        var token = await ensureToken();
+        var call = function (tk) {
+          return fetch(CONFIG.url + "/rest/v1/music_tracks", {
+            method: "POST",
+            headers: {
+              "apikey": CONFIG.key,
+              "Authorization": "Bearer " + tk,
+              "Content-Type": "application/json",
+              "Accept": "application/json",
+              "Prefer": "return=representation"
+            },
+            body: JSON.stringify(row)
+          });
+        };
+        var res = await call(token);
+        if (res.status === 401) {
+          await refreshToken();
+          res = await call(state.session.access_token);
+        }
+        var text = await res.text();
+        var data = null;
+        try { data = text ? JSON.parse(text) : null; } catch (e) {}
+        if (!res.ok) {
+          var err = new Error((data && (data.message || data.error_description || data.msg || data.error)) || ("保存失败（" + res.status + "）"));
+          err.status = res.status;
+          throw err;
+        }
+        return Array.isArray(data) && data[0] ? data[0] : row;
+      }
+
+      async function uploadMusic() {
+        if (!state.session || state.musicUploading || !state.musicFiles.length) return;
+        var items = state.musicFiles.slice();
+        var total = items.length;
+        var success = 0;
+        var failures = [];
+        var remaining = [];
+        setMusicUploading(true);
+        for (var i = 0; i < total; i++) {
+          var item = items[i];
+          var file = item.file;
+          var type = item.type || normalizeMusicType(file) || "audio/mpeg";
+          var ext = musicExtForFile(file, type);
+          var now = new Date();
+          var path = now.getFullYear() + "/" + pad2(now.getMonth() + 1) + "/" + Date.now().toString(36) + "-" + randomToken() + "." + ext;
+          var publicUrl = CONFIG.url + "/storage/v1/object/public/music/" + path;
+          setMusicStatus("正在上传第 " + (i + 1) + " / " + total + " 首：" + (file.name || "音乐"), "");
+          setMusicProgress(0);
+          try {
+            await uploadStorageObject("music", path, withFileType(file, type), function (frac) {
+              setMusicProgress(Math.max(0, Math.min(1, frac)) * 100);
+            });
+            setMusicProgress(100);
+            setMusicStatus("正在加入歌单（" + (i + 1) + " / " + total + "）：" + (file.name || "音乐"), "");
+            var baseTitle = String(file.name || "背景音乐").replace(/\.[^.]+$/, "").replace(/\s+/g, " ").trim().slice(0, 40) || "背景音乐";
+            await insertMusicTrack({
+              title: baseTitle, url: publicUrl, file_path: path,
+              file_name: file.name || ("music." + ext), file_size: file.size || 0,
+              enabled: true
+            });
+            success++;
+          } catch (err) {
+            if (err && err.status === 401) {
+              state.musicUploading = false;
+              resetMusicForm();
+              logout(true);
+              $("loginError").textContent = "登录已失效，请重新登录。";
+              $("loginError").classList.remove("hidden");
+              return;
+            }
+            try { await deleteStoragePaths("music", [path]); } catch (e3) {}
+            failures.push((file.name || "音乐") + "（" + ((err && err.message) || "上传失败") + "）");
+            remaining.push(item);
+          }
+        }
+        state.musicUploading = false;
+        if (remaining.length) {
+          state.musicFiles = remaining;
+          renderMusicPicked();
+          setMusicUploading(false);
+        } else {
+          resetMusicForm();
+        }
+        hideMusicProgress();
+        await loadMusicAdmin();
+        if (success && !failures.length) {
+          setMusicStatus("上传成功！" + success + " 首歌曲已加入歌单；访客每次打开网页会随机播放其中一首，播完自动随机切下一首。", "ok");
+          showMusicAdminAlert("已添加 " + success + " 首歌曲到随机歌单（" + formatNow() + "）。", "success");
+          toast("已加入歌单 " + success + " 首");
+        } else if (success) {
+          var failText = failures.slice(0, 3).join("、") + (failures.length > 3 ? " 等" : "");
+          setMusicStatus("成功上传 " + success + " 首；失败 " + failures.length + " 首（已保留在待上传列表，可再点上传重试）：" + failText, "error");
+          showMusicAdminAlert("部分歌曲上传失败：" + failText, "error");
+          toast("已加入 " + success + " 首，失败 " + failures.length + " 首");
+        } else {
+          var allFail = failures.slice(0, 3).join("、") + (failures.length > 3 ? " 等" : "");
+          setMusicStatus("上传失败：" + allFail + "。已保留选择的歌曲，可以再点上传重试。", "error");
+          showMusicAdminAlert("上传失败：" + allFail, "error");
+        }
+      }
+
+      function openMusicAdmin() {
+        if (!state.session) return;
+        if (state.editorOpen) closeContentEditor();
+        if (state.guestbookOpen) closeGuestbookAdmin();
+        if (state.momentsOpen) closeMomentsAdmin();
+        state.musicOpen = true;
+        $("dashMain").classList.add("hidden");
+        $("musicAdmin").classList.remove("hidden");
+        $("musicBtnLabel").textContent = "返回数据";
+        hideMusicAdminAlert();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        if (state.musicRows && state.musicRows.length) renderMusicList();
+        else {
+          $("musicStatusTag").textContent = "加载中";
+          $("musicCurrentBox").innerHTML = '<div class="list-empty">正在加载歌单…</div>';
+        }
+        loadMusicAdmin();
+      }
+
+      function closeMusicAdmin() {
+        state.musicOpen = false;
+        $("musicAdmin").classList.add("hidden");
+        $("dashMain").classList.remove("hidden");
+        $("musicBtnLabel").textContent = "音乐";
+      }
+
+      function toggleMusicAdmin() {
+        if (state.musicOpen) closeMusicAdmin();
+        else openMusicAdmin();
+      }
+
+      $("musicBtn").addEventListener("click", toggleMusicAdmin);
+      $("musicAdminBackBtn").addEventListener("click", closeMusicAdmin);
+      $("musicAdminRefreshBtn").addEventListener("click", function () { loadMusicAdmin(); });
+      $("musicPickBtn").addEventListener("click", function () {
+        if (!state.musicUploading) $("musicFileInput").click();
+      });
+      $("musicFileInput").addEventListener("change", function () {
+        handleMusicFilePicked(this.files);
+        this.value = "";
+      });
+      $("musicUploadBtn").addEventListener("click", uploadMusic);
+
+      $("musicCurrentBox").addEventListener("click", async function (e) {
+        var btn = e.target.closest ? e.target.closest("button[data-music-action]") : null;
+        if (!btn || !state.session) return;
+        var card = btn.closest ? btn.closest(".music-track-card") : null;
+        var id = card ? card.getAttribute("data-music-id") : "";
+        var row = null;
+        for (var i = 0; i < state.musicRows.length; i++) {
+          if (String(state.musicRows[i].id) === String(id)) { row = state.musicRows[i]; break; }
+        }
+        if (!row) return;
+        var action = btn.getAttribute("data-music-action");
+        if (action === "enable" || action === "disable") {
+          var nextEnabled = action === "enable";
+          btn.disabled = true;
+          try {
+            await gbAdminRequest("/rest/v1/music_tracks?id=eq." + encodeURIComponent(row.id), "PATCH", { enabled: nextEnabled });
+            row.enabled = nextEnabled;
+            renderMusicList();
+            showMusicAdminAlert(nextEnabled ? "已启用「" + (row.title || "背景音乐") + "」，它会进入随机播放池。" : "已停用「" + (row.title || "背景音乐") + "」，它不会再被随机播放。", "success");
+            toast(nextEnabled ? "歌曲已启用" : "歌曲已停用");
+          } catch (err) {
+            if (err && err.status === 401) { logout(true); $("loginError").textContent = "登录已失效，请重新登录。"; $("loginError").classList.remove("hidden"); return; }
+            showMusicAdminAlert((nextEnabled ? "启用" : "停用") + "失败：" + ((err && err.message) || "请稍后重试"), "error");
+            btn.disabled = false;
+          }
+          return;
+        }
+        if (action === "delete") {
+          if (!window.confirm("确定要从歌单删除「" + (row.title || "背景音乐") + "」吗？\n\n只删除这一首歌曲，其他歌曲不受影响。")) return;
+          btn.disabled = true;
+          try {
+            await gbAdminRequest("/rest/v1/music_tracks?id=eq." + encodeURIComponent(row.id), "DELETE");
+            var oldPath = row.file_path || musicPathFromUrl(row.url);
+            var cleaned = true;
+            try { cleaned = await deleteStoragePaths("music", oldPath ? [oldPath] : []); } catch (e2) { cleaned = false; }
+            state.musicRows = state.musicRows.filter(function (r) { return String(r.id) !== String(row.id); });
+            renderMusicList();
+            var stillEnabled = state.musicRows.some(function (r) { return r && r.enabled !== false; });
+            var doneMsg = cleaned ? "已删除「" + (row.title || "背景音乐") + "」和对应音频文件。" : "歌曲记录已删除，但音频文件清理失败，可以稍后在存储桶手动删除。";
+            if (!state.musicRows.length) doneMsg += " 歌单现在为空，前台不再显示播放器。";
+            else if (!stillEnabled) doneMsg += " 目前没有启用中的歌曲，前台不会显示播放器。";
+            showMusicAdminAlert(doneMsg, cleaned ? "success" : "error");
+            toast("歌曲已删除");
+          } catch (err) {
+            if (err && err.status === 401) { logout(true); $("loginError").textContent = "登录已失效，请重新登录。"; $("loginError").classList.remove("hidden"); return; }
+            showMusicAdminAlert("删除失败：" + ((err && err.message) || "请稍后重试"), "error");
+            btn.disabled = false;
+          }
+        }
+      });
+
+      /* ===== Controls ===== */
+      $("refreshBtn").addEventListener("click", function () { loadStats(); });
+
+      $("rangeSwitch").addEventListener("click", function (e) {
+        var btn = e.target.closest("button[data-days]");
+        if (!btn) return;
+        var days = Number(btn.getAttribute("data-days"));
+        if (!days || days === state.days) return;
+        state.days = days;
+        Array.prototype.forEach.call(this.querySelectorAll("button[data-days]"), function (b) {
+          b.classList.toggle("active", b === btn);
+        });
+        loadStats();
+      });
+
+      $("logoutBtn").addEventListener("click", function () { logout(false); });
+
+      /* ===== Change password ===== */
+      function openPwdModal() {
+        $("pwdError").classList.add("hidden");
+        $("newPwd").value = "";
+        $("confirmPwd").value = "";
+        $("pwdModal").classList.remove("hidden");
+        setTimeout(function () { $("newPwd").focus(); }, 50);
+      }
+      function closePwdModal() { $("pwdModal").classList.add("hidden"); }
+
+      $("pwdBtn").addEventListener("click", openPwdModal);
+      $("pwdClose").addEventListener("click", closePwdModal);
+      $("pwdCancel").addEventListener("click", closePwdModal);
+      $("pwdModal").addEventListener("click", function (e) { if (e.target === $("pwdModal")) closePwdModal(); });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && !$("pwdModal").classList.contains("hidden")) closePwdModal();
+      });
+
+      $("pwdForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        var errorEl = $("pwdError");
+        errorEl.classList.add("hidden");
+        var np = $("newPwd").value;
+        var cp = $("confirmPwd").value;
+        if (np.length < 8) { errorEl.textContent = "新密码至少需要 8 位。"; errorEl.classList.remove("hidden"); return; }
+        if (!/[A-Za-z]/.test(np) || !/\d/.test(np)) { errorEl.textContent = "新密码需要同时包含字母和数字。"; errorEl.classList.remove("hidden"); return; }
+        if (np !== cp) { errorEl.textContent = "两次输入的新密码不一致。"; errorEl.classList.remove("hidden"); return; }
+        var btn = $("pwdSave");
+        btn.disabled = true;
+        btn.textContent = "保存中...";
+        try {
+          var token = await ensureToken();
+          var res = await fetch(CONFIG.url + "/auth/v1/user", {
+            method: "PUT",
+            headers: { "apikey": CONFIG.key, "Authorization": "Bearer " + token, "Content-Type": "application/json" },
+            body: JSON.stringify({ password: np })
+          });
+          var text = await res.text();
+          var data = {};
+          try { data = text ? JSON.parse(text) : {}; } catch (e2) {}
+          if (!res.ok) {
+            var err = new Error(parseError(data, "修改失败（" + res.status + "）"));
+            err.status = res.status;
+            throw err;
+          }
+          closePwdModal();
+          toast("密码已修改，下次登录请使用新密码。");
+        } catch (err) {
+          if (err && err.status === 401) { logout(true); return; }
+          errorEl.textContent = "修改失败：" + ((err && err.message) || "请稍后重试");
+          errorEl.classList.remove("hidden");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "保存新密码";
+        }
+      });
+
+      /* ===== Boot ===== */
+      async function boot() {
+        var saved = readStored();
+        if (saved && saved.access_token) {
+          state.session = saved;
+          showDashboard();
+          await loadStats();
+        } else {
+          showLogin();
+        }
+        setInterval(function () {
+          if (state.session && !document.hidden && !state.loading) loadStats();
+        }, 60000);
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>
