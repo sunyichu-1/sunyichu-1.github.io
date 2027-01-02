@@ -46,7 +46,7 @@ const PLACES = {
     lon: -5, lat: -10, pinLift: 1.85,
   },
   contact: {
-    index: '05', label: '联系方式', sub: 'GitHub · 欢迎交流', color: 0xfbbf24, css: '#fbbf24',
+    index: '05', label: '合作联系', sub: '邮箱 · 微信 · 欢迎交流', color: 0xfbbf24, css: '#fbbf24',
     lon: -124, lat: -24, pinLift: 0.95,
   },
 };
